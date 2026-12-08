@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.shared.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true,
+    "types": ["node"],
+    "rootDir": "../src"
+  },
+  "include": ["../src/shared/**/*.test.ts"],
+  "exclude": [],
+  "references": []
+}

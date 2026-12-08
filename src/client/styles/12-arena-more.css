@@ -1,0 +1,930 @@
+/*
+ * Arena theme, part three: the opened "More" panel on the result screen
+ * (`.results .fold`) and the status screens (closed edition, load error, retry
+ * picks), which sit on the `.app.play` stage and carry `.status`. Same steel,
+ * stone and neon as 10-arena.css and 11-arena-play.css. The base styles
+ * (01 to 09) load before this file.
+ */
+
+.results,
+.app.play {
+  --frame: linear-gradient(135deg, #8fa2b2, #3b6f80 40%, #2b3744 70%, #7d8c9b);
+  --frame-steel: linear-gradient(135deg, var(--steel-hi), var(--steel-mid) 45%, var(--steel-lo) 70%, #7d8c9b);
+  --frame-rim: linear-gradient(var(--steel-hi), var(--steel-mid) 50%, var(--steel-lo));
+  --well: linear-gradient(135deg, #0f2a35, #0b1a24 60%, #0d1620);
+  --well-dark: linear-gradient(135deg, #131c27, #0c121b);
+  --inset: linear-gradient(#0a1119, #0e1822);
+  --rounded: ui-rounded, 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
+}
+
+/* =========================================================================
+ * Shared pieces: steel buttons, red-wash notices
+ * ======================================================================= */
+
+.results .fold-body .btn.secondary,
+.results .fold-body .btn.ghost,
+.results .fold-body .btn:not(.secondary):not(.ghost):disabled,
+.app.play .status .btn.secondary,
+.app.play .status .btn.ghost,
+.app.play .status .btn:disabled {
+  min-height: 56px;
+  margin: 0;
+  border: 3px solid transparent;
+  border-radius: 12px;
+  background: linear-gradient(#1c2d3e, #15212e) padding-box, var(--frame-rim) border-box;
+  box-shadow: inset 0 0 0 3px #0e151d, inset 0 6px 14px rgb(0 0 0 / 0.55), 0 3px 0 #11161d;
+  color: #cfe3f2;
+  filter: none;
+  font-size: 19px;
+  font-weight: 700;
+  text-shadow: none;
+}
+
+.results .fold-body .btn.secondary:not(:disabled),
+.app.play .status .btn.secondary:not(:disabled) {
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 3px #0e151d,
+    inset 0 0 18px rgb(62 230 255 / 0.3),
+    0 0 14px rgb(62 230 255 / 0.3),
+    0 3px 0 #11161d;
+}
+
+.results .fold-body .btn:disabled,
+.app.play .status .btn:disabled {
+  color: #9fb3c4;
+}
+
+.results .notice,
+.app.play .status .notice {
+  padding: 12px 14px;
+  border: 3px solid transparent;
+  border-radius: 12px;
+  background:
+    linear-gradient(135deg, #2a1416, #170d10) padding-box,
+    linear-gradient(135deg, #8fa2b2, #6b3a40 45%, #2b3744 70%, #7d8c9b) border-box;
+  box-shadow: 0 0 0 1px #0a0f15, inset 0 0 18px rgb(255 107 100 / 0.12);
+  color: #ffb4a2;
+}
+
+/* The moderator test banner and the archived-edition line above the score card. */
+.results > .notice {
+  border: 3px solid transparent;
+  background: var(--well) padding-box, var(--frame) border-box;
+  box-shadow: 0 0 0 1px #0a0f15, inset 0 0 22px rgb(62 230 255 / 0.08);
+  color: #cfe3f2;
+}
+
+.results > .sub {
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-align: center;
+  text-shadow: 0 0 12px rgb(255 201 77 / 0.45), 0 1px 0 rgb(0 0 0 / 0.6);
+  text-transform: uppercase;
+}
+
+/* =========================================================================
+ * The opened More panel
+ * ======================================================================= */
+
+.results .fold[open] > summary {
+  margin-bottom: 12px;
+  border-bottom: 2px solid #0a0f15;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.07);
+}
+
+.results .fold > .fold-body {
+  gap: 14px;
+  padding: 0 12px 16px;
+}
+
+.results .fold-body .sub,
+.results .fold-body .preview-label {
+  color: #b9cad7;
+}
+
+/* --- Cards: steel-framed wells -------------------------------------------- */
+
+.results .fold-body .card {
+  gap: 10px;
+  padding: 16px 14px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  background: var(--well-dark) padding-box, var(--frame-steel) border-box;
+  box-shadow: 0 0 0 1px #0a0f15, inset 0 0 22px rgb(0 0 0 / 0.45);
+}
+
+.results .fold-body .card.fight {
+  border-color: transparent;
+  background:
+    linear-gradient(135deg, #2b2410, #15130c) padding-box,
+    linear-gradient(135deg, #fff0a6, #f0b52c 50%, #9c6a0d) border-box;
+  box-shadow: 0 0 0 1px #0a0f15, inset 0 0 22px rgb(255 201 77 / 0.14), 0 0 18px rgb(255 201 77 / 0.25);
+}
+
+.results .fold-body .card-title {
+  color: #fbf4e2;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.5);
+}
+
+/* --- Share and pitch ------------------------------------------------------- */
+
+.results .pitch-invite {
+  gap: 12px;
+  margin: 0;
+}
+
+.results .field {
+  color: #b9cad7;
+  font-size: 13px;
+}
+
+.results .field input {
+  min-height: 48px;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background: var(--inset) padding-box, var(--frame-rim) border-box;
+  box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.6);
+  color: #fbf4e2;
+}
+
+.results .field input::placeholder {
+  color: #5d7385;
+}
+
+.results .field input:focus-visible {
+  outline: 3px solid var(--neon);
+  outline-offset: 1px;
+  box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.6), 0 0 14px rgb(62 230 255 / 0.5);
+}
+
+.results .chip {
+  box-sizing: border-box;
+  min-height: 44px;
+  border: 3px solid transparent;
+  background: var(--inset) padding-box, var(--frame-rim) border-box;
+  box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.55);
+  color: #cfe3f2;
+}
+
+.results .field-status {
+  min-height: 16px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.results .field-status.wait {
+  color: #a9bccb;
+}
+
+.results .field-status.ok {
+  color: #8ff7e6;
+  text-shadow: 0 0 10px rgb(62 240 208 / 0.4);
+}
+
+.results .field-status.ok::before {
+  content: '\2713';
+  margin-right: 5px;
+}
+
+.results .field-status.bad {
+  color: #ffb4a2;
+}
+
+.results .suggestions {
+  gap: 6px;
+  margin-top: -2px;
+}
+
+.results .suggestions .chip {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.results .card.pitch.done {
+  --done-glow: rgb(62 240 208 / 0.22);
+  background:
+    linear-gradient(135deg, #0f2a35, #0b1a24) padding-box,
+    linear-gradient(135deg, #a8fff0, #3ee6c4 50%, #1b7d6c) border-box;
+  box-shadow: 0 0 0 1px #0a0f15, inset 0 0 20px rgb(62 240 208 / 0.12), 0 0 18px var(--done-glow);
+}
+
+.results .card.pitch.done.picked {
+  --done-glow: rgb(255 201 77 / 0.35);
+  background:
+    linear-gradient(135deg, #2e2410, #1a1408) padding-box,
+    linear-gradient(135deg, #fff0a6, #f3bd35 50%, #9c6a0d) border-box;
+  box-shadow: 0 0 0 1px #0a0f15, inset 0 0 20px rgb(255 201 77 / 0.12), 0 0 18px var(--done-glow);
+}
+
+.results .card.pitch.done.picked .card-title {
+  color: #ffe9a8;
+  text-shadow: 0 0 14px rgb(255 201 77 / 0.5);
+}
+
+.results .pitch-record {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* The Pitch Master badge: the gold of a picked pitch, as a small plaque under the record. */
+.results .pitch-master {
+  align-self: center;
+  margin: 0;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffe9a8;
+  background: linear-gradient(135deg, #2e2410, #1a1408);
+  box-shadow: 0 0 0 1px #f3bd35, 0 0 12px rgb(255 201 77 / 0.3);
+}
+
+.results .pitch-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.results .card.pitch.done .card-title {
+  color: #8ff7e6;
+  text-shadow: 0 0 14px rgb(62 240 208 / 0.5);
+}
+
+.results .chip.on {
+  background:
+    linear-gradient(#fff0a6, #f3bd35 55%, #dc9b14) padding-box,
+    linear-gradient(#ffe28a, #9c6a0d) border-box;
+  box-shadow: 0 0 12px rgb(255 201 77 / 0.45);
+  color: #2a1b02;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+}
+
+.results .preview {
+  border: 2px solid #36404c;
+  background: var(--inset);
+  box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.55);
+  color: #e8eef4;
+}
+
+.results .preview blockquote {
+  border-left-color: var(--gold);
+  color: #cfe0ee;
+}
+
+/* --- Progress: milestone plaque, goal well, stat tiles ----------------------- */
+
+.results .progress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.results .milestone {
+  padding: 10px 14px;
+  border: 3px solid transparent;
+  border-radius: 12px;
+  background:
+    linear-gradient(135deg, #2b2410, #15130c) padding-box,
+    linear-gradient(135deg, #fff0a6, #f0b52c 50%, #9c6a0d) border-box;
+  box-shadow: 0 0 0 1px #0a0f15, inset 0 0 18px rgb(255 201 77 / 0.16), 0 0 16px rgb(255 201 77 / 0.25);
+  color: #ffe9a8;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.6);
+}
+
+.results .optional-goal {
+  padding: 10px 14px;
+  border: 2px solid #36404c;
+  border-radius: 12px;
+  background: var(--inset);
+  box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.55);
+  color: #cfe0ee;
+  font-size: 14px;
+}
+
+.results .optional-goal::before {
+  content: '\25C6';
+  margin-right: 8px;
+  color: var(--neon);
+  text-shadow: 0 0 8px rgb(62 230 255 / 0.7);
+}
+
+.results .stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results .stat-tile {
+  --bracket: var(--neon);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: 10px 6px;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 50% 35%, #1b3b49 0%, #0f2029 72%) padding-box,
+    linear-gradient(135deg, #8b96a2, #4b535d 55%, #343b44) border-box;
+  box-shadow: inset 0 0 16px rgb(0 0 0 / 0.8), 0 2px 0 rgb(255 255 255 / 0.08);
+  text-align: center;
+}
+
+.results .stat-tile::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--bracket), var(--bracket)) 0 0 / 9px 2px,
+    linear-gradient(var(--bracket), var(--bracket)) 0 0 / 2px 9px,
+    linear-gradient(var(--bracket), var(--bracket)) 100% 0 / 9px 2px,
+    linear-gradient(var(--bracket), var(--bracket)) 100% 0 / 2px 9px,
+    linear-gradient(var(--bracket), var(--bracket)) 0 100% / 9px 2px,
+    linear-gradient(var(--bracket), var(--bracket)) 0 100% / 2px 9px,
+    linear-gradient(var(--bracket), var(--bracket)) 100% 100% / 9px 2px,
+    linear-gradient(var(--bracket), var(--bracket)) 100% 100% / 2px 9px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 3px var(--bracket));
+}
+
+.results .stat-value {
+  position: relative;
+  color: #8ff7e6;
+  font-family: var(--rounded);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0 12px rgb(62 240 208 / 0.5);
+  white-space: nowrap;
+}
+
+.results .stat-label {
+  position: relative;
+  color: #b9cad7;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.results .stat-tile.hot,
+.results .stat-tiles.bests .stat-tile {
+  --bracket: var(--gold);
+}
+
+.results .stat-tile.hot {
+  background:
+    radial-gradient(circle at 50% 40%, #4a4020 0%, #1e2218 72%) padding-box,
+    linear-gradient(135deg, #fff0a6, #f0b52c 50%, #9c6a0d) border-box;
+  box-shadow: inset 0 0 18px rgb(255 201 77 / 0.25), 0 0 14px rgb(255 201 77 / 0.3);
+}
+
+.results .stat-tile.hot .stat-value,
+.results .stat-tiles.bests .stat-value {
+  color: var(--gold);
+  text-shadow: 0 0 12px rgb(255 201 77 / 0.5);
+}
+
+.results .stat-tiles.bests .stat-tile {
+  min-height: 68px;
+}
+
+/* --- Charts ---------------------------------------------------------------- */
+
+.results .viz-sub {
+  color: #d6cbb0;
+}
+
+.results .viz-svg .viz-track,
+.results .viz-svg .viz-grid {
+  stroke: #36404c;
+}
+
+.results .viz-ring {
+  fill: #0e1822;
+  stroke: #fbf4e2;
+}
+
+.results .viz-dot {
+  stroke: #0e1822;
+}
+
+/* --- The numbers: one framed card per battle -------------------------------- */
+
+.results .section-hint {
+  color: #a9bccb;
+}
+
+.results .battle .tag {
+  align-self: flex-start;
+  padding: 2px 12px;
+  border: 2px solid var(--gold-deep);
+  border-radius: 999px;
+  background: linear-gradient(#fff0a6, #f3bd35 55%, #dc9b14);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+  color: #2a1b02;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+}
+
+.results .battle .vs-inline {
+  color: var(--gold);
+}
+
+.results .battle-title .crest {
+  box-shadow: 0 0 0 2px #131b24, 0 0 0 3.5px #6b7783, 0 0 0 4.5px #0a0f15;
+}
+
+.results .battle .byline,
+.results .battle .take-score {
+  color: #b9cad7;
+}
+
+.results .battle .take-score strong {
+  color: var(--gold);
+  font-family: var(--rounded);
+  font-size: 20px;
+  text-shadow: 0 0 12px rgb(255 201 77 / 0.45);
+}
+
+.results .battle .verdict {
+  color: #fbf4e2;
+}
+
+/* The verdict plaque, as in the reveal: its frame follows the result. */
+.results .battle .verdict-chip {
+  gap: 4px 12px;
+  padding: 10px 14px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  background: var(--well-dark) padding-box, var(--frame-steel) border-box;
+  box-shadow: 0 0 0 1px #0a0f15, inset 0 0 20px rgb(0 0 0 / 0.5);
+}
+
+.results .battle .verdict-label {
+  color: #c4d0db;
+  font-family: var(--rounded);
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+
+.results .battle .verdict-miss {
+  color: #a9bccb;
+}
+
+.results .battle .verdict-chip.great {
+  background:
+    linear-gradient(135deg, #2b2410, #15130c) padding-box,
+    linear-gradient(135deg, #fff0a6, #f0b52c 50%, #9c6a0d) border-box;
+  box-shadow: 0 0 0 1px #0a0f15, inset 0 0 22px rgb(255 201 77 / 0.2), 0 0 18px 1px rgb(255 201 77 / 0.35);
+}
+
+.results .battle .verdict-chip.great .verdict-label {
+  color: var(--gold);
+  text-shadow: 0 0 14px rgb(255 201 77 / 0.6);
+}
+
+.results .battle .verdict-chip.good {
+  background:
+    linear-gradient(135deg, #0f2a35, #0b1a24) padding-box,
+    linear-gradient(135deg, #a8fff0, #3ee6c4 50%, #1b7d6c) border-box;
+  box-shadow: 0 0 0 1px #0a0f15, inset 0 0 20px rgb(62 240 208 / 0.12), 0 0 16px rgb(62 240 208 / 0.22);
+}
+
+.results .battle .verdict-chip.good .verdict-label {
+  color: #8ff7e6;
+  text-shadow: 0 0 14px rgb(62 240 208 / 0.5);
+}
+
+/* Stat duel and crowd split: flat inside the card, with capsule tracks. */
+.results .battle .duel {
+  gap: 12px;
+  margin: 2px 0;
+}
+
+.results .battle .duel-name {
+  color: #b9cad7;
+  font-size: 14px;
+}
+
+.results .battle .duel-row.winner .duel-name,
+.results .battle .duel-row.winner .duel-value {
+  color: #fbf4e2;
+}
+
+.results .battle .winner-tag {
+  padding: 1px 10px;
+  border: 2px solid var(--gold-deep);
+  background: linear-gradient(#fff0a6, #f3bd35 55%, #dc9b14);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+  color: #2a1b02;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.5);
+}
+
+.results .battle .duel-value {
+  color: #b9cad7;
+  font-family: var(--rounded);
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.results .battle .duel-row.winner .duel-value {
+  text-shadow: 0 0 12px rgb(255 201 77 / 0.4);
+}
+
+.results .battle .duel-unit {
+  color: #a9bccb;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.results .battle .duel-track,
+.results .battle .split-fill {
+  background: var(--inset);
+  box-shadow: 0 0 0 2px #0b1118, 0 0 0 4px #5c6874, inset 0 2px 4px rgb(0 0 0 / 0.6);
+}
+
+.results .battle .duel-track {
+  height: 14px;
+  margin: 3px 4px 4px;
+}
+
+.results .battle .duel-fill::after,
+.results .battle .split-a::after,
+.results .battle .split-b::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(rgb(255 255 255 / 0.38), transparent 48%, rgb(0 0 0 / 0.28));
+}
+
+.results .battle .duel:not(.draw) .duel-row:not(.winner) .duel-fill {
+  opacity: 0.55;
+}
+
+.results .battle .split-bar {
+  height: 16px;
+  margin: 3px 4px 0;
+}
+
+.results .battle .split-guess {
+  top: -6px;
+  width: 6px;
+  height: 28px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: linear-gradient(#fff6c4, #f0b52c 55%, #9c6a0d);
+  box-shadow: 0 0 0 2px #0b1118, 0 0 12px rgb(255 201 77 / 0.7);
+}
+
+.results .battle .split-labels {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.results .battle .split-labels span:first-child {
+  color: var(--side-a);
+  text-shadow: 0 0 10px rgb(62 240 208 / 0.4);
+}
+
+.results .battle .split-labels span:last-child {
+  color: var(--side-b);
+  text-shadow: 0 0 10px rgb(255 107 100 / 0.35);
+}
+
+/* Top posts and background */
+.results .battle .more {
+  margin-top: 4px;
+  border-top: 2px solid #26313c;
+  box-shadow: 0 -1px 0 #0a0f15;
+}
+
+.results .battle .more > summary {
+  color: #cfe3f2;
+}
+
+.results .battle .more > summary::after {
+  color: var(--neon);
+}
+
+.results .evidence {
+  border: 2px solid #36404c;
+  background: var(--inset);
+  box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.55);
+}
+
+.results .evidence:hover {
+  border-color: var(--neon);
+}
+
+.results .evidence-sub {
+  color: var(--gold);
+}
+
+.results .evidence-meta,
+.results .more-body .lore {
+  color: #a9bccb;
+}
+
+/* --- Hot takes ------------------------------------------------------------- */
+
+.results .take {
+  border: 2px solid #36404c;
+  border-left: 4px solid var(--gold);
+  background: var(--inset);
+  box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.55);
+}
+
+.results .take:hover {
+  border-color: var(--neon);
+  border-left-color: var(--gold);
+}
+
+.results .take-text {
+  color: #fbf4e2;
+}
+
+.results .take-meta {
+  color: #a9bccb;
+}
+
+/* --- Standings: a lighter frame nested in the panel -------------------------- */
+
+.results .fold-body .fold::before {
+  display: none;
+}
+
+.results .fold-body .fold-title {
+  font-size: 17px;
+}
+
+/* --- Streak badges: bronze, silver and gold, like the medals ------------------ */
+
+.results .badges {
+  gap: 8px;
+}
+
+.results .badge {
+  padding: 10px 4px;
+  border: 3px solid transparent;
+  border-radius: 12px;
+  background: var(--inset) padding-box, linear-gradient(var(--steel-mid), var(--steel-lo)) border-box;
+  box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.6);
+  color: #8397a8;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.results .badge-days {
+  color: #6f8294;
+  font-size: 12px;
+}
+
+.results .badge.earned {
+  color: #2a1b02;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.45);
+}
+
+.results .badge.earned .badge-days {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.results .badge.earned.bronze {
+  background:
+    linear-gradient(#f6c49b, #c98150 55%, #74401c) padding-box,
+    linear-gradient(#ffe0c4, #a45f35 60%, #4a2810) border-box;
+  box-shadow: 0 0 0 1px #0a0f15, 0 0 14px rgb(201 129 80 / 0.4);
+}
+
+.results .badge.earned.silver {
+  background:
+    linear-gradient(#ffffff, #b4bfca 55%, #667381) padding-box,
+    linear-gradient(#ffffff, #8794a2 60%, #3c4752) border-box;
+  box-shadow: 0 0 0 1px #0a0f15, 0 0 14px rgb(180 191 202 / 0.4);
+  color: #10161d;
+}
+
+.results .badge.earned.gold {
+  background:
+    linear-gradient(#fff3a8, #f5c542 55%, #9c6a0d) padding-box,
+    linear-gradient(#fff0a6, #f0b52c 55%, #7a5208) border-box;
+  box-shadow: 0 0 0 1px #0a0f15, 0 0 18px rgb(255 201 77 / 0.55);
+}
+
+/* =========================================================================
+ * Status screens: closed edition, load error, retry picks
+ * ======================================================================= */
+
+.app.play .screen.status {
+  gap: 16px;
+  justify-content: center;
+  min-height: calc(100vh - 190px);
+  min-height: calc(100svh - 190px);
+  text-align: center;
+}
+
+.app.play .status .question {
+  text-align: center;
+}
+
+.app.play .status .sub {
+  color: #b9cad7;
+  font-size: 15px;
+}
+
+/* The emblem: a steel medallion around the mascot, with a halo behind it. */
+.status-emblem {
+  --glow: #ffc94d;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 112px;
+  height: 112px;
+  margin: 4px 0 2px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #1d2b3b, #090e15 78%);
+  box-shadow:
+    0 0 0 4px var(--steel-mid),
+    0 0 0 7px #0a0f15,
+    inset 0 0 18px rgb(0 0 0 / 0.8),
+    0 0 26px color-mix(in srgb, var(--glow) 40%, transparent);
+}
+
+.status-emblem::before {
+  content: '';
+  position: absolute;
+  inset: -34px;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--glow) 38%, transparent), transparent 66%);
+}
+
+.status-emblem.error {
+  --glow: #ff6b64;
+}
+
+.status-emblem.saved {
+  --glow: #3ee6c4;
+}
+
+.status-emblem.loading {
+  --glow: #3ee6ff;
+}
+
+.app.play .status.loading .kicker,
+.app.splash .kicker {
+  text-align: center;
+}
+
+.app.splash .status-emblem {
+  width: 76px;
+  height: 76px;
+  margin: 8px 0 12px;
+}
+
+.app.splash .status-emblem::before {
+  inset: -22px;
+}
+
+.status-emblem .mascot {
+  width: 88%;
+  height: 88%;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--glow) 55%, transparent));
+}
+
+/* The runner is a wide drawing (a book with long limbs and speed lines), so it
+   runs past the edge of the medallion instead of shrinking inside it. */
+.status-emblem.loading .mascot {
+  flex: none;
+  width: 135%;
+  height: 135%;
+  max-width: none;
+}
+
+/* Picks saved: all three capsules lit, from the ask screen's progress bar. */
+.app.play .steps.saved {
+  flex: none;
+  align-self: center;
+  width: 100%;
+  max-width: 220px;
+}
+
+/* The panel that holds the closed screen's message. */
+.status-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  background: var(--well) padding-box, var(--frame) border-box;
+  box-shadow: 0 0 0 1px #0a0f15, inset 0 0 22px rgb(62 230 255 / 0.08);
+}
+
+.status-panel::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: 16px;
+  width: 58px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--side-b) 0 18px, transparent 18px 26px, var(--neon) 26px 58px);
+  pointer-events: none;
+}
+
+.app.play .status .status-next {
+  padding-top: 10px;
+  border-top: 2px solid #26313c;
+  box-shadow: 0 -1px 0 #0a0f15;
+  color: #ffe9a8;
+  font-weight: 700;
+}
+
+.app.play .status .notice {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+/* Buttons: gold when there is something to do, steel when there is not. */
+.app.play .status .btn:where(:not(.secondary):not(.ghost)) {
+  margin: 5px 0 9px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(#fff0a6 0%, #f7c640 14%, #f0b52c 50%, #dc9b14 52%, #f3bd35 100%);
+  box-shadow:
+    0 0 0 3px var(--gold-deep),
+    0 0 0 5px #ffe28a,
+    0 5px 0 5px #5b410c,
+    0 8px 18px 5px rgb(255 190 60 / 0.22);
+  color: #2a1b02;
+  font-size: 22px;
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.55);
+}
+
+.app.play .status .btn:where(:not(.secondary):not(.ghost)):active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+/* Narrow phones: tighter tiles and a smaller emblem. */
+@media (max-width: 360px) {
+  .results .stat-value {
+    font-size: 15px;
+  }
+
+  .results .stat-label {
+    font-size: 12px;
+  }
+
+  .results .stat-tile {
+    padding: 10px 4px;
+  }
+
+  .results .fold > .fold-body {
+    padding: 0 8px 14px;
+  }
+
+  .results .fold-body .btn.secondary,
+  .results .fold-body .btn.ghost,
+  .app.play .status .btn.secondary,
+  .app.play .status .btn.ghost {
+    font-size: 17px;
+  }
+
+  .results .fold-body .card {
+    padding: 14px 10px;
+  }
+
+  .status-emblem {
+    width: 92px;
+    height: 92px;
+  }
+
+  .app.play .status .btn:where(:not(.secondary):not(.ghost)) {
+    font-size: 19px;
+  }
+}

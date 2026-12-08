@@ -1,0 +1,185 @@
+/* =========================================================================
+ * Juice, area 4: picking a fighter (ui/fighter.tsx, game/ask.tsx).
+ * The picked fighter lunges at the VS medallion, throws a flash and a ring of
+ * sparks, and the medallion flashes; the other fighter dims and shrinks back.
+ * The dim and the gold frame are plain CSS in 11-arena-play.css and show under
+ * reduced motion; everything here that moves sits inside no-preference.
+ * ======================================================================= */
+
+.fighter.a {
+  --lx: 1;
+}
+
+.fighter.b {
+  --lx: -1;
+}
+
+/* The burst sits over the panel and never takes a tap. */
+.fighter .pick-burst {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fighter .pick-burst {
+    display: block;
+  }
+
+  /* A pick takes a few frames of weight: the other fighter sinks back as it dims. */
+  .app.play .ask .fighter {
+    transition:
+      transform 0.28s cubic-bezier(0.2, 1.2, 0.4, 1),
+      border-color 0.15s ease,
+      box-shadow 0.15s ease,
+      opacity 0.25s ease,
+      filter 0.25s ease;
+  }
+
+  .app.play .ask .fighter.dimmed {
+    transform: translateX(calc(var(--lx) * -4px)) scale(0.965);
+  }
+
+  /* The lunge: wind up, slam towards the middle, rebound, settle. */
+  .app.play .ask .fighter.hit-odd {
+    animation: pick-lunge-odd 0.5s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .app.play .ask .fighter.hit-even {
+    animation: pick-lunge-even 0.5s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  /* The medallion takes the hit, just after the slam lands, as the panel recoils. */
+  .app.play .ask .arena.hit-odd .vs {
+    animation: pick-vs-odd 0.4s ease-out 0.2s;
+  }
+
+  .app.play .ask .arena.hit-even .vs {
+    animation: pick-vs-even 0.4s ease-out 0.2s;
+  }
+
+  .pick-flash {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: 72%;
+    aspect-ratio: 1;
+    margin: calc(36% * -1) 0 0 calc(36% * -1);
+    border: 3px solid var(--gold, #ffc94d);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 243 196 / 0.7), rgb(255 201 77 / 0.2) 55%, transparent 70%);
+    opacity: 0;
+    animation: pick-flash 0.45s ease-out both;
+  }
+
+  .pick-spark {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: 3px;
+    height: 10px;
+    margin: -5px 0 0 -1.5px;
+    border-radius: 2px;
+    background: linear-gradient(#fff6cf, #ffc94d);
+    box-shadow: 0 0 6px rgb(255 201 77 / 0.9);
+    opacity: 0;
+    animation: pick-spark 0.5s ease-out both;
+  }
+}
+
+@keyframes pick-lunge-odd {
+  0% {
+    z-index: 3;
+    transform: translateX(0) scale(1, 1);
+  }
+  22% {
+    z-index: 3;
+    transform: translateX(calc(var(--lx) * -5px)) scale(0.95, 1.04);
+  }
+  50% {
+    z-index: 3;
+    transform: translateX(calc(var(--lx) * 12px)) scale(1.08, 0.95);
+  }
+  75% {
+    z-index: 3;
+    transform: translateX(calc(var(--lx) * -2px)) scale(0.99, 1.01);
+  }
+  100% {
+    z-index: 3;
+    transform: translateX(0) scale(1, 1);
+  }
+}
+
+@keyframes pick-lunge-even {
+  0% {
+    z-index: 3;
+    transform: translateX(0) scale(1, 1);
+  }
+  22% {
+    z-index: 3;
+    transform: translateX(calc(var(--lx) * -5px)) scale(0.95, 1.04);
+  }
+  50% {
+    z-index: 3;
+    transform: translateX(calc(var(--lx) * 12px)) scale(1.08, 0.95);
+  }
+  75% {
+    z-index: 3;
+    transform: translateX(calc(var(--lx) * -2px)) scale(0.99, 1.01);
+  }
+  100% {
+    z-index: 3;
+    transform: translateX(0) scale(1, 1);
+  }
+}
+
+@keyframes pick-vs-odd {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: brightness(1);
+  }
+  40% {
+    transform: translate(-50%, -50%) scale(1.28) rotate(-8deg);
+    filter: brightness(1.7);
+  }
+}
+
+@keyframes pick-vs-even {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: brightness(1);
+  }
+  40% {
+    transform: translate(-50%, -50%) scale(1.28) rotate(-8deg);
+    filter: brightness(1.7);
+  }
+}
+
+@keyframes pick-flash {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes pick-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(-18px) scaleY(0.4);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-64px) scaleY(1.1);
+  }
+}

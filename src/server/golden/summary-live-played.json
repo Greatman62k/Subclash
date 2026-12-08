@@ -1,0 +1,170 @@
+{
+  "postId": "t3_today",
+  "closed": false,
+  "dayNumber": 5,
+  "battles": [
+    {
+      "a": "cats",
+      "b": "dogs",
+      "metric": "size",
+      "question": "Which community has more members?",
+      "unit": "members",
+      "kind": "rivalry"
+    },
+    {
+      "a": "tea",
+      "b": "coffee",
+      "metric": "size",
+      "question": "Which community has more members?",
+      "unit": "members",
+      "kind": "rivalry"
+    },
+    {
+      "a": "hot",
+      "b": "cold",
+      "metric": "size",
+      "question": "Which community has more members?",
+      "unit": "members",
+      "kind": "trending"
+    }
+  ],
+  "players": 12,
+  "mine": {
+    "total": 359,
+    "maxTotal": 400,
+    "streak": 3,
+    "battles": [
+      {
+        "a": "cats",
+        "b": "dogs",
+        "metric": "size",
+        "question": "Which community has more members?",
+        "unit": "members",
+        "kind": "rivalry",
+        "pick": "A",
+        "guessA": 50,
+        "statA": 9000000,
+        "statB": 4000000,
+        "winner": "A",
+        "correct": true,
+        "crowdA": 66.66666666666667,
+        "scoreCrowdA": 63.63636363636363,
+        "backersA": 8,
+        "backersB": 4,
+        "players": 12,
+        "topA": {
+          "title": "Top post of cats",
+          "score": 500,
+          "comments": 12,
+          "url": "https://www.reddit.com/r/cats/top"
+        },
+        "topB": {
+          "title": "Top post of dogs",
+          "score": 400,
+          "comments": 12,
+          "url": "https://www.reddit.com/r/dogs/top"
+        },
+        "callPoints": 40,
+        "crowdPoints": 44,
+        "points": 84,
+        "max": 100,
+        "showdown": false,
+        "upset": false
+      },
+      {
+        "a": "tea",
+        "b": "coffee",
+        "metric": "size",
+        "question": "Which community has more members?",
+        "unit": "members",
+        "kind": "rivalry",
+        "pick": "B",
+        "guessA": 55,
+        "statA": 1000000,
+        "statB": 3000000,
+        "winner": "B",
+        "correct": true,
+        "crowdA": 41.666666666666664,
+        "scoreCrowdA": 45.45454545454545,
+        "backersA": 5,
+        "backersB": 7,
+        "players": 12,
+        "topA": {
+          "title": "Top post of tea",
+          "score": 501,
+          "comments": 12,
+          "url": "https://www.reddit.com/r/tea/top"
+        },
+        "topB": {
+          "title": "Top post of coffee",
+          "score": 401,
+          "comments": 12,
+          "url": "https://www.reddit.com/r/coffee/top"
+        },
+        "callPoints": 40,
+        "crowdPoints": 49,
+        "points": 89,
+        "max": 100,
+        "showdown": false,
+        "upset": false
+      },
+      {
+        "a": "hot",
+        "b": "cold",
+        "metric": "size",
+        "question": "Which community has more members?",
+        "unit": "members",
+        "kind": "trending",
+        "pick": "A",
+        "guessA": 60,
+        "statA": 2000000,
+        "statB": 1500000,
+        "winner": "A",
+        "correct": true,
+        "crowdA": 58.333333333333336,
+        "scoreCrowdA": 54.54545454545455,
+        "backersA": 7,
+        "backersB": 5,
+        "players": 12,
+        "topA": {
+          "title": "Top post of hot",
+          "score": 502,
+          "comments": 12,
+          "url": "https://www.reddit.com/r/hot/top"
+        },
+        "topB": {
+          "title": "Top post of cold",
+          "score": 402,
+          "comments": 12,
+          "url": "https://www.reddit.com/r/cold/top"
+        },
+        "callPoints": 80,
+        "crowdPoints": 106,
+        "points": 186,
+        "max": 200,
+        "showdown": true,
+        "upset": false
+      }
+    ],
+    "upset": null,
+    "fight": 1
+  },
+  "subreddit": "subclash_test",
+  "last": {
+    "a": "teay",
+    "b": "coffeey",
+    "winner": "B",
+    "leanA": 54,
+    "players": 13
+  },
+  "streak": {
+    "count": 3,
+    "atRisk": false
+  },
+  "xp": {
+    "banked": 152,
+    "counted": false
+  },
+  "yesterday": null,
+  "yourPitch": null
+}

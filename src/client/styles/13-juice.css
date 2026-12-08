@@ -1,0 +1,312 @@
+/* =========================================================================
+ * Juice, area 1: the verdict lands.
+ * A held breath, a slam, a shake and flash on Bullseye, confetti and a crown
+ * on any gold score. All of it is scoped to the reveal (`.reveal-verdict`),
+ * so the verdict chips on the results screen stay still, and all of it sits
+ * inside no-preference, so reduced motion gets the plain verdict.
+ * ======================================================================= */
+
+/* The crown needs room above the plaque so it never covers the crowd split. */
+.reveal-verdict {
+  position: relative;
+}
+
+.reveal-verdict.crowned {
+  padding-top: 40px;
+}
+
+.fx-crown {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 52px;
+  height: 34px;
+  margin-left: -26px;
+  pointer-events: none;
+}
+
+.fx-crown-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 10px rgb(255 201 77 / 0.7));
+}
+
+.fx-spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: #ffe28a;
+  box-shadow: 0 0 6px 1px rgb(255 201 77 / 0.8);
+  opacity: 0;
+}
+
+.fx-confetti,
+.fx-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.fx-flash {
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgb(255 233 160 / 0.55),
+    rgb(255 201 77 / 0.18) 55%,
+    transparent 80%
+  );
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* --- The held breath: everything dims and stills for a moment ---------- */
+  .app.play .reveal.holding > * {
+    filter: brightness(0.55);
+    transition: filter 60ms ease-out;
+  }
+
+  .app.play .reveal.holding * {
+    animation-play-state: paused;
+  }
+
+  /* --- The slam: big and fast, then settles with a small overshoot ------- */
+  .app.play .reveal-verdict.great .verdict-label,
+  .app.play .reveal-verdict.good .verdict-label {
+    display: inline-block;
+    transform-origin: left center;
+    --slam: 1.4;
+    animation: verdict-settle 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* The start scale is kept small enough that the word never leaves the screen:
+     the label grows from its left edge, which sits about 35px in. */
+  .app.play .reveal-verdict.great .verdict-label {
+    --slam: 1.8;
+    animation-name: verdict-slam;
+    animation-duration: 0.55s;
+  }
+
+  .app.play .reveal-verdict.bullseye .verdict-label {
+    --slam: 1.9;
+    font-size: 28px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 360px) {
+    .app.play .reveal-verdict.great .verdict-label {
+      --slam: 1.45;
+    }
+
+    .app.play .reveal-verdict.bullseye .verdict-label {
+      --slam: 1.7;
+      font-size: 24px;
+    }
+  }
+
+  /* The detail line and the points follow the slam, not before it. */
+  .app.play .reveal-verdict.great .verdict-miss,
+  .app.play .reveal-verdict.great .reveal-points {
+    animation: fade-in 0.3s ease-out 0.3s both;
+  }
+
+  /* A miss stays quiet: it just drops in, with no overshoot and no glow. */
+  .app.play .reveal-verdict.miss .verdict-chip {
+    animation: verdict-thud 0.3s ease-out both;
+  }
+
+  /* --- Impact: shake and flash land with the slam (45% of 0.55s, about 250ms in) --------- */
+  .app.play .reveal.shake {
+    animation: fx-shake 0.42s linear 0.25s;
+  }
+
+  .fx-flash {
+    animation: fx-flash 0.34s ease-out 0.25s both;
+  }
+
+  /* --- Crown and sparks ------------------------------------------------- */
+  .fx-crown-art {
+    animation: fx-crown 0.9s cubic-bezier(0.2, 1.3, 0.3, 1) 0.25s both;
+  }
+
+  .fx-spark {
+    animation: fx-spark 0.7s ease-out 0.45s both;
+    transform: rotate(var(--a));
+  }
+}
+
+/* Fade in at full size, hang there for a beat, then accelerate into the
+   impact (ease-in), undershoot, overshoot and rest. Impact is at 45%. */
+@keyframes verdict-slam {
+  0% {
+    opacity: 0;
+    transform: scale(var(--slam, 2));
+    animation-timing-function: linear;
+  }
+  9% {
+    opacity: 1;
+    transform: scale(var(--slam, 2));
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(0.9);
+    animation-timing-function: ease-out;
+  }
+  70% {
+    transform: scale(1.07);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes verdict-settle {
+  from {
+    opacity: 0;
+    transform: scale(var(--slam, 1.4));
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes verdict-thud {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Amplitude decays and never rotates, so it reads as impact, not as a wobble. */
+@keyframes fx-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  10% {
+    transform: translate(-7px, 3px);
+  }
+  22% {
+    transform: translate(6px, -4px);
+  }
+  34% {
+    transform: translate(-5px, 2px);
+  }
+  46% {
+    transform: translate(4px, -2px);
+  }
+  60% {
+    transform: translate(-2px, 1px);
+  }
+  78% {
+    transform: translate(1px, 0);
+  }
+}
+
+/* One flash, once: far under three flashes a second. */
+@keyframes fx-flash {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes fx-crown {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.2) rotate(-18deg);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.25) rotate(6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotate(0);
+  }
+}
+
+@keyframes fx-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(-14px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-44px) scale(0.3);
+  }
+}
+
+/* --- Floating points: a copy of the score pops off it and drifts up ------- */
+
+/* Hidden until its animation runs; the caller mounts it only when motion is allowed.
+   It starts just right of the number (not on top of it) so the copy reads as popping off.
+   It is positioned against .reveal-points (styles/09-charts.css). */
+.fx-plus {
+  position: absolute;
+  top: 0.08em;
+  left: 2.9em;
+  opacity: 0;
+  pointer-events: none;
+  font-size: 0.62em;
+  line-height: 1;
+  white-space: nowrap;
+  color: #8ff7e6;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.35), 0 0 14px rgb(62 240 208 / 0.65);
+}
+
+.fx-plus.great {
+  color: #fff0a6;
+  text-shadow: 0 2px 0 #7a5710, 0 0 16px rgb(255 201 77 / 0.8);
+}
+
+.fx-plus.miss {
+  color: #b9cad7;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-plus {
+    animation: fx-plus 1.1s ease-out both;
+  }
+}
+
+/* Pops in with a small overshoot as the count lands, then rises and fades. Only
+   transform and opacity move. */
+@keyframes fx-plus {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.6);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.25);
+  }
+  36% {
+    opacity: 1;
+    transform: translateY(-16px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-64px) scale(1);
+  }
+}

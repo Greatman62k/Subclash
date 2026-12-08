@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="glowA" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(150 230) scale(620)">
+      <stop offset="0" stop-color="#63e6be" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#63e6be" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(874 794) scale(620)">
+      <stop offset="0" stop-color="#ff6b64" stop-opacity="0.30"/>
+      <stop offset="1" stop-color="#ff6b64" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="spark" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f4bd50" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#f4bd50" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="#10131e"/>
+  <rect width="1024" height="1024" fill="url(#glowA)"/>
+  <rect width="1024" height="1024" fill="url(#glowB)"/>
+  <circle cx="512" cy="512" r="400" fill="url(#spark)"/>
+  <!-- The in-app mark (32x32 grid), scaled 20x and centred: two camps split by a bolt. -->
+  <g transform="translate(192 192) scale(20)">
+    <path fill="#63e6be" d="M8 2h11l-6 12h5l-7 16H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6z"/>
+    <path fill="#ff6b64" d="M23 2h1a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6h-9l7-16h-5z"/>
+    <path fill="#f4bd50" d="M19 2 13 14h5L11 30h4l7-16h-5L23 2z"/>
+  </g>
+</svg>

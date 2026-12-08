@@ -1,0 +1,114 @@
+/* =========================================================================
+ * The Subscribe button: neon, gold and red light running around its edge,
+ * and a small bounce now and then. Everything moves by transform or opacity
+ * only (no gradient is animated, nothing repaints), and all of it is gated on
+ * `data-live`, which the page sets only while the button is on screen and not
+ * yet subscribed. Off screen, nothing here animates at all.
+ * ======================================================================= */
+
+.results .join-glow {
+  position: relative;
+  display: inline-block;
+  padding: 3px;
+  border-radius: 15px;
+  isolation: isolate;
+}
+
+/* The clip: a rounded window the light travels behind. The button covers the middle. */
+.results .join-ring {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.results .join-glow .btn {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* One oversized square, turned: far cheaper than animating a gradient's angle. */
+  .results .join-glow[data-live='true'] .join-ring {
+    background: #1c2a38;
+  }
+
+  .results .join-glow[data-live='true'] .join-ring::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 220%;
+    aspect-ratio: 1;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0 38%,
+      #3ee6ff 52%,
+      #63e6be 60%,
+      #ffd35c 72%,
+      #ff6b64 86%,
+      transparent 96%
+    );
+    transform: translate(-50%, -50%) rotate(0deg);
+    will-change: transform;
+    animation: join-run 2.8s linear infinite;
+  }
+
+  /* A soft halo of the same colours. Still, so it is rasterised once; only its opacity moves. */
+  .results .join-glow[data-live='true']::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+    border-radius: 17px;
+    background: conic-gradient(#3ee6ff, #63e6be, #ffd35c, #ff6b64, #3ee6ff);
+    filter: blur(11px);
+    opacity: 0.4;
+    animation: join-halo 2.8s ease-in-out infinite;
+  }
+
+  .results .join-glow[data-live='true'] {
+    animation: join-bounce 3.6s ease-out 0.8s infinite;
+  }
+}
+
+@keyframes join-run {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes join-halo {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* Still for most of the cycle, then squash, hop, land, and a small second hop. */
+@keyframes join-bounce {
+  0%,
+  58%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  63% {
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+  71% {
+    transform: translateY(-9px) scale(0.95, 1.07);
+  }
+  79% {
+    transform: translateY(0) scale(1.05, 0.95);
+  }
+  85% {
+    transform: translateY(-3px) scale(0.99, 1.02);
+  }
+  92% {
+    transform: translateY(0) scale(1, 1);
+  }
+}

@@ -1,0 +1,21 @@
+/*
+ * Tailwind, then the arena theme (styles/10 to 20). hive.css (the base
+ * styles) loads before this file. See stylesheets.ts for the full order.
+ */
+@import 'tailwindcss' source(none);
+/* Only the two pages' own markup uses a Tailwind class (`h-full`). Letting Tailwind scan
+   the whole source made it emit `.hidden`, `.block`, `.fixed`, `.table` and a dozen more
+   for words in comments and prose, none of them used. */
+@source "./game.html";
+@source "./splash.html";
+@import './styles/10-arena.css';
+@import './styles/11-arena-play.css';
+@import './styles/12-arena-more.css';
+@import './styles/13-juice.css';
+@import './styles/14-xp.css';
+@import './styles/15-join-glow.css';
+@import './styles/16-mascot.css';
+@import './styles/17-pick.css';
+@import './styles/18-flame.css';
+@import './styles/19-titles.css';
+@import './styles/20-hints.css';

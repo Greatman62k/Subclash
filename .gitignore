@@ -1,0 +1,15 @@
+node_modules
+.DS_Store
+dist
+.env
+.env.*
+!.env.example
+*.log
+local-only/
+.agents/
+.aws/
+.codex/
+*.tsbuildinfo
+
+# Third-party source recordings for the sound set (see DEVELOPING.md)
+tools/sound-src/

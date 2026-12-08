@@ -1,0 +1,188 @@
+/* --- Wordmark and the shareable card ------------------------------------ */
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.06em;
+}
+
+.mark-icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* The mark and the date at the top of the result card and the splash. */
+.hero-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hero-date {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.app.splash {
+  gap: 8px;
+}
+
+/* --- Alignment chart ---------------------------------------------------- */
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: auto repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-items: center;
+}
+
+.chart-column,
+.chart-row {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.chart-column {
+  text-align: center;
+}
+
+.chart-row {
+  padding-right: 4px;
+}
+
+.chart-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.card-title,
+.wordmark {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.chart-lead .chart.prompt {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+@media (max-height: 720px) {
+  .ask {
+    gap: 10px;
+  }
+
+  .ask .question {
+    font-size: clamp(23px, 6vw, 30px);
+  }
+
+  .ask .arena {
+    flex: 0 1 190px;
+    min-height: 150px;
+    max-height: 220px;
+  }
+
+  .ask .fighter {
+    gap: 8px;
+    padding: 18px 6px 12px;
+  }
+}
+
+.chart-cell[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+
+.chart-cell:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Revealed: the more of the crowd chose a square, the more gold it holds. */
+.chart-cell.shown {
+  background: color-mix(
+    in srgb,
+    var(--accent) calc(var(--share) * 55%),
+    var(--panel-2)
+  );
+  cursor: default;
+  animation: chart-cell-in 220ms ease-out both;
+  animation-delay: calc(var(--cell-index, 0) * 22ms);
+}
+
+.chart-cell.top {
+  border-color: var(--accent);
+}
+
+.chart-cell.yours {
+  border-color: var(--text);
+}
+
+.chart-share {
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A short post (some mobile views render less than the tall height): the
+   play button and the credit have to stay on screen. */
+@media (max-height: 380px) {
+  .app.splash {
+    gap: 6px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .app.splash .last-line {
+    display: none;
+  }
+
+  .app.splash .fighter {
+    flex-direction: row;
+    gap: 8px;
+    min-width: 0;
+    padding: 6px;
+  }
+
+  .app.splash .arena .crest {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+
+  .app.splash .fighter-name {
+    min-width: 0;
+    font-size: 12px;
+  }
+
+  .app.splash .matchup {
+    font-size: 19px;
+  }
+
+  .app.splash .sub,
+  .app.splash .credit {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .app.splash .btn {
+    min-height: 44px;
+    flex: none;
+  }
+}
+

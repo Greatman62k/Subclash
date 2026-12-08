@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.client.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true,
+    "types": ["node"],
+    "rootDir": "../src"
+  },
+  "include": ["../src/client/**/*.test.ts"],
+  "exclude": [],
+  "references": []
+}

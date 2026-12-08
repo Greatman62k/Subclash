@@ -1,0 +1,16 @@
+/*
+ * The base styles (styles/01 to 09), in cascade order. This file loads BEFORE
+ * index.css, which holds the arena theme (styles/10 to 20); see stylesheets.ts.
+ * The order matters: later files override earlier ones, so don't reorder these
+ * imports. Each file is a contiguous slice of what used to be one stylesheet,
+ * so the combined CSS is unchanged.
+ */
+@import './styles/01-base.css';
+@import './styles/02-controls.css';
+@import './styles/03-cards.css';
+@import './styles/04-arena.css';
+@import './styles/05-reveal.css';
+@import './styles/06-composer.css';
+@import './styles/07-reveal-motion.css';
+@import './styles/08-share-card.css';
+@import './styles/09-charts.css';

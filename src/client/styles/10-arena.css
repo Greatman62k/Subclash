@@ -1,0 +1,543 @@
+/*
+ * Arena theme for the result screen: steel, stone and neon. Everything here is
+ * scoped to `.app.stage` (the finished view) or `.results`, so the ask and
+ * reveal screens keep their own look. It loads after the base styles (see
+ * stylesheets.ts), so at equal specificity it wins.
+ */
+
+:root {
+  --steel-hi: #a9b6c3;
+  --steel-mid: #59656f;
+  --steel-lo: #2d353e;
+  --neon: #3ee6ff;
+  --gold: #ffd35c;
+  --gold-deep: #7a5710;
+}
+
+/* --- Backdrop: arena grid and the floodlights either side of the bolt ---- */
+
+.app.stage {
+  position: relative;
+  isolation: isolate;
+}
+
+.app.stage::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 380px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 10px 150px, #fff 0 2px, transparent 3px),
+    radial-gradient(circle at 24px 162px, #dff4ff 0 2px, transparent 3px),
+    radial-gradient(circle at 8px 176px, #fff 0 2px, transparent 3px),
+    radial-gradient(circle at calc(100% - 10px) 150px, #fff 0 2px, transparent 3px),
+    radial-gradient(circle at calc(100% - 24px) 162px, #ffe9e7 0 2px, transparent 3px),
+    radial-gradient(circle at calc(100% - 8px) 176px, #fff 0 2px, transparent 3px),
+    radial-gradient(70px 110px at 0 165px, rgb(120 200 255 / 0.28), transparent),
+    radial-gradient(70px 110px at 100% 165px, rgb(255 120 110 / 0.26), transparent);
+}
+
+/* Solid blue-black base with a faint teal / red / navy mix; no grid. */
+.app.stage::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 38% at 0% 0%, rgb(62 230 255 / 0.1), transparent 70%),
+    radial-gradient(90% 38% at 100% 0%, rgb(255 107 100 / 0.09), transparent 70%),
+    radial-gradient(80% 32% at 50% 100%, rgb(48 84 160 / 0.14), transparent 75%),
+    #070b12;
+}
+
+.app.stage .close {
+  background: rgb(8 12 18 / 0.7);
+  border: 2px solid var(--steel-mid);
+  box-shadow: inset 0 0 0 1px #0b1118;
+  color: #d5e0ea;
+  font-weight: 600;
+}
+
+/* --- Header: split bar, wordmark row, the bolt ----------------------------- */
+
+.results .arena-head::before {
+  content: '';
+  display: block;
+  height: 6px;
+  margin-bottom: 10px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--side-a) 50%, var(--side-b) 50%);
+  box-shadow: 0 0 14px rgb(99 230 190 / 0.35), 0 0 14px rgb(255 107 100 / 0.3);
+}
+
+.results .arena-head .hero-brand {
+  padding: 0 6px;
+}
+
+.results .bolt {
+  display: block;
+  width: 100%;
+  height: 58px;
+  margin-top: 4px;
+  overflow: visible;
+  filter: drop-shadow(0 0 5px rgb(62 230 255 / 0.5));
+}
+
+.results .bolt .flash {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .results .bolt .arc {
+    animation: arc-flicker 0.9s steps(2, end) infinite;
+  }
+
+  .results .bolt .arc.b {
+    animation-delay: -0.45s;
+  }
+
+  .results .bolt .flash {
+    animation: arc-flash 1.3s ease-in-out infinite;
+  }
+}
+
+@keyframes arc-flicker {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes arc-flash {
+  50% {
+    transform: scale(1.35);
+    opacity: 0.7;
+  }
+}
+
+/* --- Score panel: ring + medals ------------------------------------------- */
+
+.results .scorepanel {
+  padding: 16px 14px 14px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  background:
+    linear-gradient(90deg, rgb(99 230 190 / 0.1), transparent 50%, rgb(255 107 100 / 0.12)) padding-box,
+    linear-gradient(#111a27, #0b111b) padding-box,
+    linear-gradient(90deg, var(--side-a) 50%, var(--side-b) 50%) border-box;
+  box-shadow: 0 0 0 2px #36404c, 0 0 0 4px #10161e, 0 0 26px rgb(62 230 255 / 0.1);
+}
+
+.results .score-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.results .score-ring {
+  --ring: clamp(104px, 35vw, 150px);
+  position: relative;
+  flex: none;
+  width: var(--ring);
+  aspect-ratio: 1;
+  margin-top: 12px;
+}
+
+.results .score-ring::before {
+  content: '';
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #1a2635, #0a0f17 75%);
+  box-shadow: inset 0 0 14px rgb(0 0 0 / 0.8);
+}
+
+.results .score-ring .ring-svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.results .ring-track {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.1);
+  stroke-width: 11;
+}
+
+.results .ring-fill {
+  fill: none;
+  stroke: url(#ring-grad);
+  stroke-width: 11;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgb(62 240 208 / 0.55));
+}
+
+.results .ring-crown {
+  position: absolute;
+  top: -17%;
+  left: 50%;
+  width: 40%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.6)) drop-shadow(0 0 8px rgb(255 201 77 / 0.5));
+}
+
+.results .score-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-family: ui-rounded, 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
+  font-size: calc(var(--ring) * 0.34);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: #8ff7e6;
+  text-shadow: 0 0 14px rgb(62 240 208 / 0.55);
+}
+
+.results .score-out {
+  margin-top: 4px;
+  font-size: calc(var(--ring) * 0.15);
+  font-weight: 700;
+  letter-spacing: 0;
+  color: #d3dee8;
+  text-shadow: none;
+}
+
+.results .medals {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results .medals li {
+  flex: 1;
+  min-width: 0;
+}
+
+.results .medal {
+  display: block;
+  width: 100%;
+  max-width: 66px;
+  height: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.55));
+}
+
+.results .medal.hi {
+  filter: drop-shadow(0 3px 5px rgb(0 0 0 / 0.55)) drop-shadow(0 0 8px rgb(255 201 77 / 0.55));
+}
+
+.results .medal-num {
+  fill: #fff8e1;
+  stroke: #2b1d06;
+  stroke-width: 3;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-family: ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
+  font-size: 25px;
+  font-weight: 900;
+}
+
+/* One small muted line: the Oracle plaque and the streak are the loud parts of this card. */
+.results .scorepanel .early-total {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #93a4b3;
+}
+
+/* --- Alignment chart: a stone slab with glowing wells ---------------------- */
+
+.results .chart-lead .card.chart,
+.results .card.chart {
+  gap: 10px;
+  padding: 16px 14px 14px;
+  border: 4px solid transparent;
+  border-radius: 14px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' fill='none' stroke='rgba(0,0,0,.4)' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 210 L60 250 L48 300 L96 340'/%3E%3Cpath d='M60 250 L110 262'/%3E%3Cpath d='M330 40 L360 90 L340 130'/%3E%3Cpath d='M360 90 L400 100'/%3E%3C/svg%3E") 0 0 / 420px 420px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .85 0 0 0 0 .8 0 0 0 0 .65 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E") 0 0 / 160px 160px,
+    radial-gradient(120% 80% at 20% 0%, #5c523f 0%, #3d3729 55%, #2b261d 100%) padding-box,
+    linear-gradient(135deg, var(--steel-hi), var(--steel-mid) 45%, var(--steel-lo) 70%, #7d8c9b) border-box;
+  background-clip: padding-box, padding-box, padding-box, border-box;
+  box-shadow: 0 0 0 1px #0a0f15, inset 0 0 30px rgb(0 0 0 / 0.55), inset 0 2px 0 rgb(255 255 255 / 0.1);
+}
+
+.results .chart .card-title {
+  color: #fbf4e2;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.5);
+}
+
+.results .chart > .sub {
+  color: #dcd4bd;
+}
+
+.results .chart .chart-grid {
+  gap: 8px;
+}
+
+.results .chart-column,
+.results .chart-row {
+  color: #d6cbb0;
+  font-size: 13px;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.6);
+}
+
+.results .chart-column.active,
+.results .chart-row.active {
+  color: var(--gold);
+  text-shadow: 0 0 10px rgb(255 201 77 / 0.55), 0 1px 0 rgb(0 0 0 / 0.6);
+}
+
+.results .chart-cell {
+  --bracket: var(--neon);
+  position: relative;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 50% 35%, #1b3b49 0%, #0f2029 72%) padding-box,
+    linear-gradient(135deg, #8b96a2, #4b535d 55%, #343b44) border-box;
+  box-shadow: inset 0 0 16px rgb(0 0 0 / 0.8), 0 2px 0 rgb(255 255 255 / 0.1);
+}
+
+.results .chart-cell > * {
+  position: relative;
+  z-index: 1;
+}
+
+.results .chart-cell::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--bracket), var(--bracket)) 0 0 / 13px 3px,
+    linear-gradient(var(--bracket), var(--bracket)) 0 0 / 3px 13px,
+    linear-gradient(var(--bracket), var(--bracket)) 100% 0 / 13px 3px,
+    linear-gradient(var(--bracket), var(--bracket)) 100% 0 / 3px 13px,
+    linear-gradient(var(--bracket), var(--bracket)) 0 100% / 13px 3px,
+    linear-gradient(var(--bracket), var(--bracket)) 0 100% / 3px 13px,
+    linear-gradient(var(--bracket), var(--bracket)) 100% 100% / 13px 3px,
+    linear-gradient(var(--bracket), var(--bracket)) 100% 100% / 3px 13px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 3px var(--bracket));
+}
+
+.results .chart-cell:hover:not(:disabled):not(.shown) {
+  box-shadow: inset 0 0 16px rgb(0 0 0 / 0.8), 0 0 14px rgb(62 230 255 / 0.4);
+}
+
+/* Chosen (before placing) or yours (after): a gold glow and your community's crest. */
+.results .chart-cell[aria-pressed='true'],
+.results .chart-cell.shown.yours {
+  --bracket: var(--gold);
+  background:
+    radial-gradient(circle at 50% 40%, #4a4020 0%, #1e2218 72%) padding-box,
+    linear-gradient(135deg, #fff0a6, #f0b52c 50%, #9c6a0d) border-box;
+  box-shadow:
+    inset 0 0 18px rgb(255 201 77 / 0.3),
+    0 0 0 2px rgb(255 201 77 / 0.3),
+    0 0 22px 3px rgb(255 201 77 / 0.55);
+}
+
+.results .chart-cell[aria-pressed='true']::after,
+.results .chart-cell.shown.yours::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 22%, #ffe9a0 0 2px, transparent 3px),
+    radial-gradient(circle at 88% 16%, #fff3c4 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 94% 70%, #ffe9a0 0 2px, transparent 3px),
+    radial-gradient(circle at 6% 82%, #fff3c4 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 70% 96%, #ffe9a0 0 1.5px, transparent 2.5px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .results .chart-cell[aria-pressed='true']::after,
+  .results .chart-cell.shown.yours::after {
+    animation: twinkle 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Crowd view: the more votes a square got, the more gold its well holds. */
+.results .chart-cell.shown {
+  background:
+    radial-gradient(
+      circle at 50% 35%,
+      color-mix(in srgb, #ffc94d calc(var(--share) * 60%), #1b3b49) 0%,
+      #0f2029 78%
+    ) padding-box,
+    linear-gradient(135deg, #8b96a2, #4b535d 55%, #343b44) border-box;
+}
+
+.results .chart-cell.shown.top {
+  --bracket: var(--gold);
+  border-color: transparent;
+}
+
+.results .chart-cell.shown.top:not(.yours) {
+  box-shadow: inset 0 0 16px rgb(0 0 0 / 0.8), 0 0 14px rgb(255 201 77 / 0.35);
+}
+
+.results .chart-share {
+  color: #f4f9ff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.8);
+}
+
+.results .card.chart.prompt .chart-cell .crest {
+  width: 66%;
+  height: 66%;
+  font-size: clamp(20px, 7vw, 32px);
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 14px rgb(255 201 77 / 0.7);
+}
+
+.results .card.chart:not(.prompt) .chart-cell .crest {
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 10px rgb(255 201 77 / 0.6);
+}
+
+.results .chart-feedback {
+  color: #ffd35c;
+}
+
+.results .chart .verdict {
+  color: #f7f1e1;
+}
+
+/* --- Buttons: gold primary, steel secondary -------------------------------- */
+
+.results .btn:not(.secondary):not(.ghost) {
+  margin: 5px 0 9px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(#fff0a6 0%, #f7c640 14%, #f0b52c 50%, #dc9b14 52%, #f3bd35 100%);
+  box-shadow:
+    0 0 0 3px var(--gold-deep),
+    0 0 0 5px #ffe28a,
+    0 5px 0 5px #5b410c,
+    0 8px 18px 5px rgb(255 190 60 / 0.22);
+  color: #2a1b02;
+  font-size: 22px;
+  font-weight: 800;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.55);
+}
+
+.results .btn:not(.secondary):not(.ghost):disabled {
+  filter: grayscale(0.7) brightness(0.7);
+}
+
+.results .chart .btn.secondary,
+.results .join .btn.secondary {
+  border: 3px solid transparent;
+  border-radius: 12px;
+  background:
+    linear-gradient(#1c2d3e, #15212e) padding-box,
+    linear-gradient(var(--steel-hi), var(--steel-mid) 50%, var(--steel-lo)) border-box;
+  box-shadow: inset 0 0 0 3px #0e151d, inset 0 6px 14px rgb(0 0 0 / 0.55), 0 3px 0 #11161d;
+  color: #cfe3f2;
+  font-weight: 700;
+}
+
+.results .chart .btn.secondary {
+  min-height: 56px;
+  font-size: 20px;
+}
+
+.results .chart .btn.secondary:not(:disabled),
+.results .join .btn.secondary:not(:disabled) {
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 3px #0e151d,
+    inset 0 0 18px rgb(62 230 255 / 0.3),
+    0 0 14px rgb(62 230 255 / 0.3),
+    0 3px 0 #11161d;
+}
+
+/* --- Join banner and the More fold: steel frames with a teal wash ----------- */
+
+.results .join,
+.results .fold {
+  position: relative;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  background:
+    linear-gradient(135deg, #0f2a35, #0b1a24 60%, #0d1620) padding-box,
+    linear-gradient(135deg, #8fa2b2, #3b6f80 40%, #2b3744 70%, #7d8c9b) border-box;
+  box-shadow: 0 0 0 1px #0a0f15, inset 0 0 22px rgb(62 230 255 / 0.08);
+}
+
+.results .join::before,
+.results .fold::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  right: 16px;
+  width: 58px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--side-b) 0 18px, transparent 18px 26px, var(--neon) 26px 58px);
+  pointer-events: none;
+}
+
+.results .join-title,
+.results .fold-title {
+  font-size: 19px;
+  color: #f6f2e8;
+}
+
+.results .join-note,
+.results .fold-hint {
+  color: #a9bccb;
+}
+
+.results .fold > summary::after {
+  color: var(--neon);
+}
+
+.results .fold-body .card {
+  background: #141c27;
+}
+
+/* Narrow phones: keep the share and the crest from crowding the brackets. */
+@media (max-width: 360px) {
+  .results .chart-share {
+    font-size: 13px;
+  }
+
+  .results .card.chart:not(.prompt) .chart-cell .crest {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+  }
+
+  .results .chart-cell::before {
+    inset: 6px;
+  }
+}

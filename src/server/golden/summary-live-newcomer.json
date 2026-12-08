@@ -1,0 +1,51 @@
+{
+  "postId": "t3_today",
+  "closed": false,
+  "dayNumber": 5,
+  "battles": [
+    {
+      "a": "cats",
+      "b": "dogs",
+      "metric": "size",
+      "question": "Which community has more members?",
+      "unit": "members",
+      "kind": "rivalry"
+    },
+    {
+      "a": "tea",
+      "b": "coffee",
+      "metric": "size",
+      "question": "Which community has more members?",
+      "unit": "members",
+      "kind": "rivalry"
+    },
+    {
+      "a": "hot",
+      "b": "cold",
+      "metric": "size",
+      "question": "Which community has more members?",
+      "unit": "members",
+      "kind": "trending"
+    }
+  ],
+  "players": 12,
+  "mine": null,
+  "subreddit": "subclash_test",
+  "last": {
+    "a": "teay",
+    "b": "coffeey",
+    "winner": "B",
+    "leanA": 54,
+    "players": 13
+  },
+  "streak": {
+    "count": 0,
+    "atRisk": false
+  },
+  "xp": {
+    "banked": 0,
+    "counted": false
+  },
+  "yesterday": null,
+  "yourPitch": null
+}

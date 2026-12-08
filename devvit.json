@@ -1,0 +1,95 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "subclashes",
+  "permissions": {
+    "redis": true,
+    "reddit": {
+      "enable": true,
+      "scope": "user",
+      "asUser": [
+        "SUBMIT_COMMENT",
+        "SUBSCRIBE_TO_SUBREDDIT"
+      ]
+    },
+    "journeys": true
+  },
+  "marketingAssets": {
+    "icon": "marketing/icon.png"
+  },
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "height": "tall",
+        "entry": "splash.html"
+      },
+      "game": {
+        "entry": "game.html"
+      }
+    }
+  },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Create a SubClash post",
+        "description": "Create a test SubClash post for today",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/post-create"
+      },
+      {
+        "label": "Show today's stats",
+        "description": "Show play, share, and pitch counts for today",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/show-stats"
+      }
+    ]
+  },
+  "triggers": {
+    "onAppInstall": "/internal/triggers/on-app-install",
+    "onPostDelete": "/internal/triggers/on-post-delete",
+    "onCommentDelete": "/internal/triggers/on-comment-delete",
+    "onAutomoderatorFilterPost": "/internal/triggers/on-automoderator-filter-post",
+    "onAutomoderatorFilterComment": "/internal/triggers/on-automoderator-filter-comment"
+  },
+  "scheduler": {
+    "tasks": {
+      "daily-post": {
+        "endpoint": "/internal/scheduler/daily-post",
+        "cron": "*/15 * * * *"
+      },
+      "announce-recap": {
+        "endpoint": "/internal/scheduler/announce-recap",
+        "cron": "*/15 * * * *"
+      }
+    }
+  },
+  "settings": {
+    "subreddit": {
+      "bannedWords": {
+        "type": "paragraph",
+        "label": "Extra banned words for word-count pitches",
+        "helpText": "Words players cannot pick to count in a pitch. Separate with commas, spaces or new lines. A plain word bans that whole word; end it with * (like spoil*) to ban it anywhere inside a word. This adds to the built-in list and never replaces it.",
+        "placeholder": "word1, word2, spoil*"
+      },
+      "allowedWords": {
+        "type": "paragraph",
+        "label": "Allowed words for word-count pitches",
+        "helpText": "Words players can pick even if the built-in list or the banned words above would refuse them. Separate with commas, spaces or new lines. Whole words only: a * is not a wildcard here and an entry with one is ignored. A word on both lists is allowed.",
+        "placeholder": "word1, word2"
+      }
+    }
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "dev": {
+    "subreddit": "reddiclash_dev"
+  }
+}

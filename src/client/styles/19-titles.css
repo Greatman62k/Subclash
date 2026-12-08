@@ -1,0 +1,58 @@
+/* =========================================================================
+ * Day titles: a gold plaque per title earned today (Oracle, Crowd Whisperer,
+ * Contrarian), under the score. Worked out from the day's results, so there
+ * is nothing to store. Right after the reveal they pop in once the ring has
+ * counted, one after another; a reopened post shows them still. Motion is
+ * transform and opacity only, and none under reduced motion.
+ * ======================================================================= */
+
+.titles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid rgb(143 162 178 / 0.22);
+  list-style: none;
+}
+
+.title-plaque {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+  padding: 7px 12px 8px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background:
+    linear-gradient(135deg, #2b2410, #15130c) padding-box,
+    linear-gradient(135deg, #fff0a6, #f0b52c 50%, #9c6a0d) border-box;
+  box-shadow: 0 0 0 1px #0a0f15, 0 0 14px rgb(255 201 77 / 0.25);
+  line-height: 1.2;
+}
+
+.title-plaque strong {
+  font-family: ui-rounded, 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 900;
+  color: #ffd35c;
+  text-shadow: 0 0 10px rgb(255 201 77 / 0.5);
+}
+
+.title-plaque span {
+  font-size: 12px;
+  color: #b9cad7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .titles.fresh .title-plaque {
+    animation: title-in 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) calc(1s + var(--i, 0) * 0.15s) both;
+  }
+}
+
+@keyframes title-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.8);
+  }
+}

@@ -1,0 +1,231 @@
+{
+  "postId": "t3_today",
+  "username": "alice",
+  "closed": false,
+  "test": false,
+  "dayNumber": 5,
+  "battles": [
+    {
+      "a": "cats",
+      "b": "dogs",
+      "metric": "size",
+      "question": "Which community has more members?",
+      "unit": "members",
+      "kind": "rivalry"
+    },
+    {
+      "a": "tea",
+      "b": "coffee",
+      "metric": "size",
+      "question": "Which community has more members?",
+      "unit": "members",
+      "kind": "rivalry"
+    },
+    {
+      "a": "hot",
+      "b": "cold",
+      "metric": "size",
+      "question": "Which community has more members?",
+      "unit": "members",
+      "kind": "trending"
+    }
+  ],
+  "players": 13,
+  "mine": {
+    "total": 350,
+    "maxTotal": 400,
+    "streak": 3,
+    "battles": [
+      {
+        "a": "cats",
+        "b": "dogs",
+        "metric": "size",
+        "question": "Which community has more members?",
+        "unit": "members",
+        "kind": "rivalry",
+        "pick": "A",
+        "guessA": 50,
+        "statA": 9000000,
+        "statB": 4000000,
+        "winner": "A",
+        "correct": true,
+        "crowdA": 69.23076923076923,
+        "scoreCrowdA": 66.66666666666667,
+        "backersA": 9,
+        "backersB": 4,
+        "players": 13,
+        "topA": {
+          "title": "Top post of cats",
+          "score": 500,
+          "comments": 12,
+          "url": "https://www.reddit.com/r/cats/top"
+        },
+        "topB": {
+          "title": "Top post of dogs",
+          "score": 400,
+          "comments": 12,
+          "url": "https://www.reddit.com/r/dogs/top"
+        },
+        "callPoints": 40,
+        "crowdPoints": 40,
+        "points": 80,
+        "max": 100,
+        "showdown": false,
+        "upset": false
+      },
+      {
+        "a": "tea",
+        "b": "coffee",
+        "metric": "size",
+        "question": "Which community has more members?",
+        "unit": "members",
+        "kind": "rivalry",
+        "pick": "B",
+        "guessA": 55,
+        "statA": 1000000,
+        "statB": 3000000,
+        "winner": "B",
+        "correct": true,
+        "crowdA": 46.15384615384615,
+        "scoreCrowdA": 50,
+        "backersA": 6,
+        "backersB": 7,
+        "players": 13,
+        "topA": {
+          "title": "Top post of tea",
+          "score": 501,
+          "comments": 12,
+          "url": "https://www.reddit.com/r/tea/top"
+        },
+        "topB": {
+          "title": "Top post of coffee",
+          "score": 401,
+          "comments": 12,
+          "url": "https://www.reddit.com/r/coffee/top"
+        },
+        "callPoints": 40,
+        "crowdPoints": 54,
+        "points": 94,
+        "max": 100,
+        "showdown": false,
+        "upset": false
+      },
+      {
+        "a": "hot",
+        "b": "cold",
+        "metric": "size",
+        "question": "Which community has more members?",
+        "unit": "members",
+        "kind": "trending",
+        "pick": "A",
+        "guessA": 60,
+        "statA": 2000000,
+        "statB": 1500000,
+        "winner": "A",
+        "correct": true,
+        "crowdA": 53.84615384615385,
+        "scoreCrowdA": 50,
+        "backersA": 7,
+        "backersB": 6,
+        "players": 13,
+        "topA": {
+          "title": "Top post of hot",
+          "score": 502,
+          "comments": 12,
+          "url": "https://www.reddit.com/r/hot/top"
+        },
+        "topB": {
+          "title": "Top post of cold",
+          "score": 402,
+          "comments": 12,
+          "url": "https://www.reddit.com/r/cold/top"
+        },
+        "callPoints": 80,
+        "crowdPoints": 96,
+        "points": 176,
+        "max": 200,
+        "showdown": true,
+        "upset": false
+      }
+    ],
+    "upset": null,
+    "fight": 1
+  },
+  "pitched": false,
+  "yourPitch": null,
+  "pitch": null,
+  "pitchStats": {
+    "pitched": 0,
+    "picked": 0
+  },
+  "posted": false,
+  "subreddit": "subclash_test",
+  "last": {
+    "a": "teay",
+    "b": "coffeey",
+    "winner": "B",
+    "leanA": 54,
+    "players": 13
+  },
+  "war": [
+    {
+      "name": "catsy",
+      "wins": 1,
+      "losses": 0
+    },
+    {
+      "name": "coffeey",
+      "wins": 1,
+      "losses": 0
+    },
+    {
+      "name": "hoty",
+      "wins": 1,
+      "losses": 0
+    },
+    {
+      "name": "cats",
+      "wins": 1,
+      "losses": 0
+    },
+    {
+      "name": "coffee",
+      "wins": 1,
+      "losses": 0
+    }
+  ],
+  "takes": [],
+  "chart": {
+    "columns": [
+      "Lawful",
+      "Neutral",
+      "Chaotic"
+    ],
+    "rows": [
+      "Good",
+      "Neutral",
+      "Evil"
+    ],
+    "centre": "True neutral",
+    "community": "cats",
+    "mine": null,
+    "counts": null,
+    "voters": 0
+  },
+  "streak": {
+    "count": 3,
+    "atRisk": false
+  },
+  "bests": {
+    "day": 142,
+    "streak": 2,
+    "perfect": 0,
+    "broke": []
+  },
+  "xp": {
+    "banked": 152,
+    "counted": false
+  },
+  "outcome": null,
+  "beat": null
+}

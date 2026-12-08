@@ -1,0 +1,261 @@
+/* =========================================================================
+ * The streak flame. A tier sets its size, speed and glow (`ember`, `lit`,
+ * `blaze`, `inferno`, from the streak badges). The motion is transform and
+ * opacity only, and all of it is gated on `data-live`, which is set only while
+ * the flame is on screen, and on no-preference. Still, it is the same drawing.
+ * ======================================================================= */
+
+.flame {
+  --h: 42px;
+  --sway: 1.8s;
+  --glow: rgb(255 140 50 / 0.5);
+  position: relative;
+  display: inline-block;
+  flex: none;
+  height: var(--h);
+  width: calc(var(--h) * 0.83);
+  isolation: isolate;
+}
+
+/* The glow is a still, soft disc behind the drawing, not a filter on it, so the
+   moving parts never force the glow to be painted again. */
+.flame::before {
+  content: '';
+  position: absolute;
+  inset: -22% -34%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--glow), transparent);
+  pointer-events: none;
+}
+
+.flame svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.flame.ember {
+  --h: 34px;
+  --sway: 2.2s;
+  --glow: rgb(255 120 60 / 0.38);
+}
+
+.flame.lit {
+  --h: 42px;
+  --sway: 1.7s;
+}
+
+.flame.blaze {
+  --h: 50px;
+  --sway: 1.3s;
+  --glow: rgb(255 170 60 / 0.6);
+}
+
+.flame.inferno {
+  --h: 58px;
+  --sway: 1s;
+  --glow: rgb(62 240 208 / 0.5);
+}
+
+/* On the line: lower and dimmer, because the streak is not safe yet. */
+.flame.risk {
+  --glow: rgb(255 140 50 / 0.28);
+  opacity: 0.92;
+  filter: saturate(0.85);
+}
+
+.flame.risk svg {
+  transform: scale(0.92);
+  transform-origin: 50% 100%;
+}
+
+/* Small and inline, wherever the flame sits beside a line of text. */
+.app.splash .flame {
+  --h: 34px;
+}
+
+.app.splash .flame.inferno {
+  --h: 38px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flame svg path,
+  .flame svg circle {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+
+  .flame[data-live='true'] .f-outer {
+    animation: flame-sway var(--sway) ease-in-out infinite alternate;
+  }
+
+  .flame[data-live='true'] .f-inner {
+    animation: flame-flicker calc(var(--sway) * 0.55) ease-in-out infinite alternate;
+  }
+
+  .flame[data-live='true'] .f-tongue {
+    animation: flame-tongue calc(var(--sway) * 0.8) ease-in-out infinite alternate;
+  }
+
+  .flame[data-live='true'] .f-left {
+    animation-delay: calc(var(--sway) * -0.4);
+  }
+
+  .flame[data-live='true'] .f-spark {
+    animation: flame-spark calc(var(--sway) * 1.6) ease-out infinite;
+    opacity: 0;
+  }
+
+  .flame[data-live='true'] .f-spark.s2 {
+    animation-delay: calc(var(--sway) * -0.55);
+  }
+
+  .flame[data-live='true'] .f-spark.s3 {
+    animation-delay: calc(var(--sway) * -1.1);
+  }
+
+  /* A flame on the line gutters: it shrinks and recovers, never quite going out. */
+  .flame.risk[data-live='true'] .f-outer {
+    animation: flame-gutter calc(var(--sway) * 0.9) ease-in-out infinite;
+  }
+
+  .flame.risk[data-live='true'] .f-inner {
+    animation: flame-gutter calc(var(--sway) * 0.6) ease-in-out infinite reverse;
+  }
+
+  /* Lit right after the reveal: pops from nothing once the score ring has counted. */
+  .flame.ignite {
+    transform-origin: 50% 100%;
+    animation: flame-ignite 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) 0.9s both;
+  }
+}
+
+@keyframes flame-sway {
+  0% {
+    transform: rotate(-2.5deg) scaleY(1) skewX(1deg);
+  }
+  50% {
+    transform: rotate(1.5deg) scaleY(1.06) skewX(-2deg);
+  }
+  100% {
+    transform: rotate(3deg) scaleY(0.97) skewX(1deg);
+  }
+}
+
+@keyframes flame-flicker {
+  0% {
+    transform: scale(0.92, 0.9);
+  }
+  100% {
+    transform: scale(1.06, 1.1);
+  }
+}
+
+@keyframes flame-tongue {
+  0% {
+    transform: scaleY(0.78) rotate(-3deg);
+  }
+  100% {
+    transform: scaleY(1.14) rotate(3deg);
+  }
+}
+
+@keyframes flame-spark {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(1);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.3);
+  }
+}
+
+@keyframes flame-gutter {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  40% {
+    transform: scale(0.82, 0.66);
+  }
+  70% {
+    transform: scale(1.04, 0.92);
+  }
+}
+
+@keyframes flame-ignite {
+  0% {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* --- The row: a flame, the streak, and what is next for it ----------------- */
+
+.streak-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgb(143 162 178 / 0.22);
+  text-align: left;
+}
+
+.streak-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.25;
+  color: #b9cad7;
+}
+
+.streak-text strong {
+  font-family: ui-rounded, 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
+  font-size: 17px;
+  font-weight: 900;
+  color: #ffd35c;
+  text-shadow: 0 2px 0 #7a5710;
+}
+
+/* On the splash it is one line under the countdown, centred. */
+.streak-chip.splash-chip {
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.streak-chip.splash-chip .streak-text {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.streak-chip.splash-chip .streak-text strong {
+  font-size: 15px;
+}
+
+/* The streak-on-the-line plaque on the splash: the flame, then the line. */
+.app.splash .streak-risk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}

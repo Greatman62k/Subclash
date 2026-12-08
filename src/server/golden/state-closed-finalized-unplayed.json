@@ -1,0 +1,93 @@
+{
+  "postId": "t3_today",
+  "username": "bob",
+  "closed": true,
+  "test": false,
+  "dayNumber": 5,
+  "battles": [
+    {
+      "a": "cats",
+      "b": "dogs",
+      "metric": "size",
+      "question": "Which community has more members?",
+      "unit": "members",
+      "kind": "rivalry"
+    },
+    {
+      "a": "tea",
+      "b": "coffee",
+      "metric": "size",
+      "question": "Which community has more members?",
+      "unit": "members",
+      "kind": "rivalry"
+    },
+    {
+      "a": "hot",
+      "b": "cold",
+      "metric": "size",
+      "question": "Which community has more members?",
+      "unit": "members",
+      "kind": "trending"
+    }
+  ],
+  "players": 13,
+  "mine": null,
+  "pitched": false,
+  "yourPitch": null,
+  "pitch": null,
+  "pitchStats": {
+    "pitched": 0,
+    "picked": 0
+  },
+  "posted": false,
+  "subreddit": "subclash_test",
+  "last": null,
+  "war": [
+    {
+      "name": "cats",
+      "wins": 1,
+      "losses": 0
+    },
+    {
+      "name": "coffee",
+      "wins": 1,
+      "losses": 0
+    },
+    {
+      "name": "hot",
+      "wins": 1,
+      "losses": 0
+    }
+  ],
+  "takes": [],
+  "chart": null,
+  "streak": {
+    "count": 0,
+    "atRisk": false
+  },
+  "bests": {
+    "day": 0,
+    "streak": 0,
+    "perfect": 0,
+    "broke": []
+  },
+  "xp": null,
+  "outcome": [
+    {
+      "winner": "A",
+      "leanA": 69,
+      "players": 13
+    },
+    {
+      "winner": "B",
+      "leanA": 46,
+      "players": 13
+    },
+    {
+      "winner": "A",
+      "leanA": 54,
+      "players": 13
+    }
+  ],
+  "beat": null
+}

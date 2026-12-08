@@ -1,0 +1,400 @@
+/* --- Charts ------------------------------------------------------------- */
+
+.viz {
+  gap: 10px;
+}
+
+.viz-sub {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.viz-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* The charts are drawn at the width they are shown at (use-chart-width.ts), so this is the real size on screen. */
+.viz-svg text {
+  font-family: inherit;
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.viz-svg .viz-vs {
+  fill: var(--muted);
+  font-weight: 400;
+}
+
+.viz-svg .viz-name {
+  fill: var(--text);
+  font-weight: 700;
+}
+
+.viz-svg .viz-name.viz-a {
+  fill: var(--side-a);
+}
+
+.viz-svg .viz-name.viz-b {
+  fill: var(--side-b);
+}
+
+.viz-svg .viz-value {
+  fill: var(--text);
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.viz-call {
+  fill: var(--accent);
+}
+
+.viz-crowd {
+  fill: var(--crowd);
+}
+
+.viz-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.viz-track {
+  stroke: var(--line);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.viz-gap {
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+.viz-dot {
+  fill: var(--crowd);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+
+.viz-ring {
+  fill: var(--panel);
+  stroke: var(--text);
+  stroke-width: 2.5;
+}
+
+.viz-key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.viz-key-dot,
+.viz-key-ring {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.viz-key-dot {
+  background: var(--crowd);
+}
+
+.viz-key-ring {
+  margin-left: 10px;
+  border: 2px solid var(--text);
+}
+
+.viz-war .war-name {
+  min-width: 0;
+}
+
+.viz-diverge {
+  display: flex;
+  width: 72px;
+  height: 12px;
+  flex: none;
+}
+
+.viz-half {
+  display: flex;
+  width: 50%;
+  height: 100%;
+  background: var(--panel-2);
+}
+
+.viz-half-l {
+  justify-content: flex-end;
+  border-radius: 6px 0 0 6px;
+  border-right: 1px solid var(--muted);
+}
+
+.viz-half-r {
+  justify-content: flex-start;
+  border-radius: 0 6px 6px 0;
+}
+
+.viz-loss,
+.viz-win {
+  display: block;
+  height: 100%;
+}
+
+.viz-loss {
+  background: var(--side-b);
+  border-radius: 6px 0 0 6px;
+}
+
+.viz-win {
+  background: var(--side-a);
+  border-radius: 0 6px 6px 0;
+}
+
+/* --- The reveal ---------------------------------------------------------- */
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.94);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pick-confirm {
+  50% {
+    transform: translateY(-5px) scale(1.015);
+  }
+}
+
+@keyframes chart-cell-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes beat {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+.reveal {
+  gap: 12px;
+}
+
+.page-transition {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  animation: page-in 180ms ease-out both;
+}
+
+.reveal-intro {
+  align-items: center;
+  justify-content: center;
+  min-height: 52vh;
+  text-align: center;
+}
+
+.reveal-vs {
+  font-size: 64px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+  animation: beat 0.55s ease-in-out infinite;
+}
+
+.reveal-verdict {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.close-read-pop,
+.near-miss-pop {
+  align-self: flex-start;
+  margin: -4px 0 0;
+  color: var(--side-a);
+  font-size: 14px;
+  font-weight: 850;
+  animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.verdict-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+}
+
+.verdict-label {
+  font-size: 17px;
+  font-weight: 850;
+  letter-spacing: -0.01em;
+}
+
+.verdict-miss {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.verdict-chip.great {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.verdict-chip.great .verdict-label {
+  color: var(--accent);
+}
+
+.verdict-chip.good .verdict-label {
+  color: var(--side-a);
+}
+
+.verdict-chip.miss .verdict-label {
+  color: var(--muted);
+}
+
+.reveal-points {
+  /* The anchor for the floating "+N" (.fx-plus, styles/13-juice.css). */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: 40px;
+  line-height: 1.05;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.reveal-points-detail {
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.optional-goal,
+.milestone {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.optional-goal {
+  background: var(--panel-2);
+  color: var(--muted);
+}
+
+.milestone {
+  border: 1px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.streak-risk {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* The alignment chart sits right under the score: until it's placed it gets
+   the accent border so it reads as the next thing to do. */
+.card.chart.prompt {
+  border-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition,
+  .chart-cell.shown,
+  .close-read-pop,
+  .near-miss-pop {
+    animation: none;
+  }
+}
+
+
+/* A direct, Reddit-native path for players to report problems. */
+.app-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 8px;
+  padding: 12px 16px 22px;
+}
+
+.policy-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0 8px;
+}
+
+.issue-link {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  border: 0;
+  padding: 6px 12px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.issue-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}

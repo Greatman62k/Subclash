@@ -1,0 +1,319 @@
+/* =========================================================================
+ * Hints and small game cues: the stakes line under the slider, today's chase,
+ * the slider's notches and Bullseye zone, the running total in the reveal,
+ * tappable medals, the closed screen's outcome list and the splash rank.
+ * Motion is limited to opacity and box-shadow, and none under reduced motion.
+ * ======================================================================= */
+
+/* --- Ask screen ------------------------------------------------------------ */
+
+.stakes {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--muted);
+}
+
+.app.play .slider-block .stakes {
+  color: #aebccb;
+}
+
+.app.play .slider-instruction {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.app.play .slider-instruction .slider-label {
+  flex: 1;
+}
+
+.app.play .tutorial-skip {
+  flex: none;
+  margin: 0;
+  padding: 1px 0;
+  border: 0;
+  background: transparent;
+  color: #ffe9a8;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.app.play .arena.tutorial-winner {
+  outline: 3px solid var(--gold, #ffd35c);
+  outline-offset: 4px;
+  box-shadow: 0 0 22px rgb(255 201 77 / 0.4);
+}
+
+.app.play .slider-block.tutorial-crowd {
+  box-shadow: 0 0 0 3px var(--gold, #ffd35c), 0 0 22px rgb(255 201 77 / 0.4);
+}
+
+.lock-note {
+  margin: -2px 0 0;
+  font-size: 12px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.chase {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 8px;
+  margin: 0;
+  padding: 5px 12px;
+  border: 1.5px solid rgb(255 201 77 / 0.45);
+  border-radius: 999px;
+  background: rgb(255 201 77 / 0.08);
+  color: #ffe9a8;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.pitch-live {
+  text-align: center;
+}
+
+/* The streak badge on the way, a quiet line under today's chase. */
+.badge-hint {
+  align-self: center;
+  margin: -4px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--muted);
+}
+
+.chase-mark {
+  flex: none;
+  color: var(--accent);
+}
+
+/* --- Slider: notches every 10 and the Bullseye zone ------------------------ */
+
+.range-wrap {
+  --thumb: 32px;
+}
+
+/* A small mark under the track at every 10 (the centre has its own, taller mark). */
+.notch {
+  position: absolute;
+  top: calc(50% + 11px);
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+  width: 2px;
+  height: 6px;
+  transform: translateX(-50%);
+  border-radius: 1px;
+  background: var(--tick);
+  pointer-events: none;
+}
+
+/* The Bullseye zone, as a gold bracket under the thumb that follows it: the guess
+   plus or minus five, so if the crowd lands inside it the read is a Bullseye. It
+   is about as wide as the thumb, so it sits below the thumb instead of behind it. */
+.bullseye-band {
+  position: absolute;
+  top: calc(50% + 19px);
+  height: 8px;
+  left: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--lo));
+  width: calc((100% - var(--thumb)) * (var(--hi) - var(--lo)));
+  border: 2px solid var(--accent);
+  border-top: 0;
+  border-radius: 0 0 5px 5px;
+  filter: drop-shadow(0 0 4px rgb(255 201 77 / 0.6));
+  pointer-events: none;
+}
+
+.slider-block .poles {
+  margin-top: 8px;
+}
+
+/* The zone in numbers. The space is kept while there is no guess, so nothing jumps. */
+.stakes.zone {
+  min-height: 1.35em;
+  margin-top: 2px;
+  color: #ffe9a8;
+}
+
+.app.play .slider-block .stakes.zone {
+  color: #ffe9a8;
+}
+
+/* --- Reveal: the total, growing beat by beat ------------------------------- */
+
+.reveal-running {
+  margin: -2px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.reveal-running strong {
+  color: var(--text);
+  font-size: 17px;
+}
+
+.app.play .reveal .reveal-running {
+  color: #b9cad7;
+}
+
+/* --- Score card: medals that jump to their battle -------------------------- */
+
+.medal-btn {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s ease;
+}
+
+.medal-btn:active {
+  transform: scale(0.94);
+}
+
+.medal-btn:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.card.battle {
+  scroll-margin-top: 12px;
+}
+
+.card.battle:focus {
+  outline: none;
+}
+
+.card.battle.jumped {
+  box-shadow: 0 0 0 3px var(--gold, #ffd35c), 0 0 22px rgb(255 201 77 / 0.55);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card.battle.jumped {
+    animation: jumped-glow 1.4s ease-out;
+  }
+}
+
+@keyframes jumped-glow {
+  from {
+    box-shadow: 0 0 0 3px var(--gold, #ffd35c), 0 0 22px rgb(255 201 77 / 0.55);
+  }
+  to {
+    box-shadow: 0 0 0 3px rgb(255 211 92 / 0), 0 0 22px rgb(255 201 77 / 0);
+  }
+}
+
+/* The recap now sits in its own fold, so it needs no heading of its own. */
+.results .numbers .section-hint {
+  margin: 0 0 4px;
+}
+
+/* --- Closed edition: how the day ended ------------------------------------- */
+
+.outcome {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outcome-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  padding: 8px 0;
+  border-top: 1px solid rgb(143 162 178 / 0.22);
+}
+
+.outcome-names {
+  grid-column: 1 / -1;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 800;
+  color: #f6f2e8;
+  overflow-wrap: anywhere;
+}
+
+.outcome-winner {
+  text-align: left;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffe9a8;
+}
+
+.outcome-split {
+  font-size: 13px;
+  text-align: right;
+  color: #a9bccb;
+}
+
+/* --- Splash: a returning player's rank ------------------------------------- */
+
+.splash-rank {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--accent);
+}
+
+/* --- Showdown: the last battle, worth double -------------------------------- */
+
+.showdown-tag {
+  align-self: center;
+  margin: 0;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #2b1d06;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.results .medal-x2 {
+  fill: #ffe9a8;
+  stroke: #2b1d06;
+  stroke-width: 2.5;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-family: ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+/* --- Where a finished day stands among all players --------------------------- */
+
+.beat-line {
+  margin: 10px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  color: var(--accent);
+}
+
+.splash-yesterday {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  color: #ffe9a8;
+}
