@@ -14,6 +14,7 @@ const INVALID = 'JOURNEY_RECEIPT_INVALID';
 for (const [path, body, why] of [
   ['/journey/progress', { journeyId: 'j', progress: 2 }, 'progress out of range'],
   ['/journey/progress', { journeyId: 'j', progress: 0.5, action: 'u/someone' }, 'free-text action'],
+  ['/journey/progress', { journeyId: 'j', progress: 0.5, action: 'tutorial', actionDetails: 'tutorial_replayed' }, 'unknown tutorial outcome'],
   ['/journey/end', { journeyId: 'j', game: { win: true, score: 9999 } }, 'score out of range'],
   ['/journey/end', {}, 'missing id'],
 ] as const) {
@@ -34,6 +35,7 @@ for (const [path, body] of [
   ['/journey/app-ready', undefined],
   ['/journey/start', undefined],
   ['/journey/progress', { journeyId: 'j', progress: 0.25, action: 'battle_locked', actionDetails: 'battle_1' }],
+  ['/journey/progress', { journeyId: 'j', progress: 0.25, action: 'tutorial', actionDetails: 'tutorial_skipped' }],
   ['/journey/end', { journeyId: 'j', complete: true, game: { win: true, score: 200 } }],
 ] as const) {
   const res = await post(path, body);

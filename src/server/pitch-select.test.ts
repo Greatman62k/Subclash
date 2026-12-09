@@ -120,6 +120,21 @@ describe('pickApprovedPitches', () => {
     assert.strictEqual(result[0]?.comment.id, 't1_p');
   });
 
+  it('reports each pitch whose replies cannot be read, and none that was merely not approved', async () => {
+    const reported: Array<[string, string]> = [];
+    const result = await pickApprovedPitches({
+      ...base,
+      comments: [c({ id: 't1_down', score: 9 }), c({ id: 't1_fine', score: 8 }), c({ id: 't1_unapproved', score: 7 })],
+      repliesOf: async (id) => {
+        if (id === 't1_down') throw new Error('boom');
+        return id === 't1_fine' ? [c({ id: 't1_ok_fine', parentId: 't1_fine', authorName: 'mod', body: '!approve' })] : [];
+      },
+      onUnreadable: (comment, step) => { reported.push([comment.id, step]); },
+    });
+    assert.deepStrictEqual(result.map((entry) => entry.comment.id), ['t1_fine']);
+    assert.deepStrictEqual(reported, [['t1_down', 'replies']]);
+  });
+
   it('skips a pitch whose replies cannot be read, and caps lookups', async () => {
     let calls = 0;
     const throwing = async (): Promise<PitchComment[]> => {
@@ -336,6 +351,26 @@ describe('pickApprovedPitches', () => {
       );
     });
 
+    it('tells the caller about the candidates the time budget left unread', async () => {
+      let clock = 1_000;
+      const skipped: string[] = [];
+      await pickApprovedPitches({
+        ...base,
+        comments: candidates(12),
+        limit: 99,
+        budgetMs: 500,
+        now: () => clock,
+        onUnreadable: (comment, step) => { skipped.push(`${comment.id}:${step}`); },
+        repliesOf: async (id) => {
+          clock += 100;
+          return [approve(id)];
+        },
+      });
+      // One batch of LOOKUP_BATCH_SIZE ran; the other seven were never looked at, and the caller must hear it.
+      assert.strictEqual(skipped.length, 12 - LOOKUP_BATCH_SIZE);
+      assert.ok(skipped.every((entry) => entry.endsWith(':budget')));
+    });
+
     it('counts only comments that parse against the lookup cap', async () => {
       const chatter = Array.from({ length: 10 }, (_, i) =>
         c({ id: `t1_chat${i}`, score: 500 - i, body: 'just chatting' })
@@ -397,6 +432,21 @@ describe('pickApprovedPitches: the last check on an approved pitch', () => {
       },
     });
     assert.deepStrictEqual(result.map((entry) => entry.comment.id), ['t1_b']);
+  });
+
+  it('reports a pitch whose check threw, but not one the check refused', async () => {
+    const reported: Array<[string, string]> = [];
+    await pickApprovedPitches({
+      ...base,
+      comments: [c({ id: 't1_a', score: 9 }), c({ id: 't1_b', score: 8 })],
+      repliesOf: repliesFrom({ ...approve('t1_a'), ...approve('t1_b') }),
+      verify: async (comment) => {
+        if (comment.id === 't1_a') throw new Error('redis down');
+        return false;
+      },
+      onUnreadable: (comment, step) => { reported.push([comment.id, step]); },
+    });
+    assert.deepStrictEqual(reported, [['t1_a', 'check']]);
   });
 
   it('changes nothing when there is no check', async () => {

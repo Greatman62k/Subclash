@@ -80,21 +80,23 @@
   cursor: default;
 }
 
-.fighter.a.selected,
-.fighter.a:hover:not(.static) {
-  border-color: var(--side-a);
-}
+@media (hover: hover) {
+  .fighter.a:hover:not(.static) {
+    border-color: var(--side-a);
+  }
 
-.fighter.b.selected,
-.fighter.b:hover:not(.static) {
-  border-color: var(--side-b);
+  .fighter.b:hover:not(.static) {
+    border-color: var(--side-b);
+  }
 }
 
 .fighter.a.selected {
+  border-color: var(--side-a);
   box-shadow: 0 12px 28px -12px color-mix(in srgb, var(--side-a) 55%, transparent);
 }
 
 .fighter.b.selected {
+  border-color: var(--side-b);
   box-shadow: 0 12px 28px -12px color-mix(in srgb, var(--side-b) 55%, transparent);
 }
 

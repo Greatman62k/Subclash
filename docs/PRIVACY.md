@@ -31,7 +31,7 @@ The app also keeps anonymous totals for each daily edition, such as how the crow
 - Your Reddit password or login details. Reddit handles logging in.
 - Cookies or advertising data
 
-Three things are saved on your own device (browser local storage). Your picks are saved while you answer the three battles, so you don't lose them if you close the view, and are cleared once your play is submitted. A random journey identifier, supplied by Reddit for the analytics below, is saved too and is dropped after 30 minutes of inactivity or when you reach your result. Your sound on/off choice is saved so the app remembers it next time, and stays until you clear your browser data. None of these contains your username. The app does not read anything else from your device.
+Five things are saved on your own device (browser local storage). Your picks are saved while you answer the three battles, so you don't lose them if you close the view, and are cleared once your play is submitted. A random journey identifier, supplied by Reddit for the analytics below, is saved too and is dropped after 30 minutes of inactivity or when you reach your result. Your sound on/off choice is saved so the app remembers it next time, and stays until you clear your browser data. Two small flags record that you have seen the how-to-play guide and the one-time scoring explanation, so they are not shown again; they stay until you clear your browser data. None of these contains your username. The app does not read anything else from your device.
 
 ## How long data is kept
 
@@ -50,7 +50,7 @@ Three things are saved on your own device (browser local storage). Your picks ar
 
 ## Gameplay analytics (Reddit Journeys)
 
-SubClash uses Reddit's Journeys feature, which counts how players move through a game. The app sends only these events: that the game view loaded, that you started playing (when you lock in your first battle), which of the three battles you have locked in (1, 2 or 3), and, when you reach your result, that you finished, your points total, and whether you called most of the winners right.
+SubClash uses Reddit's Journeys feature, which counts how players move through a game. The app sends only these events: that the game view loaded, that you started playing (when you lock in your first battle), which of the three battles you have locked in (1, 2 or 3), whether the short how-to-play guide was shown to you and whether you skipped it or finished it (sent together with your first locked battle, never on its own, and not sent when you open How to play again later), and, when you reach your result, that you finished, your points total, and whether you called most of the winners right.
 
 SubClash puts no username, picks, comments or other text in these events. Reddit adds its own standard details to events it receives (such as the app, the community it is installed in, the post and the user). That processing is Reddit's, is covered by Reddit's Privacy Policy, and is not controlled by SubClash. Reddit only records these events once the app has been approved for Journeys.
 

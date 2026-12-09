@@ -58,6 +58,13 @@ export type PitchSelection<P> = {
    * May throw; that pitch is then skipped.
    */
   verify?: (comment: PitchComment) => Promise<boolean>;
+  /**
+   * Called for each candidate that could not be judged because a read failed: its replies could not
+   * be read, the last check threw, or the time budget ran out before it was looked at ('budget'). Such a pitch is skipped, and this is how the caller learns the
+   * result may be missing one that a second try would find. A pitch that was read and refused (not
+   * approved, rejected, edited, changed) is a decision, not a failure, and is not reported.
+   */
+  onUnreadable?: (comment: PitchComment, step: 'replies' | 'check' | 'budget', error: unknown) => void;
 };
 
 /**
@@ -137,6 +144,10 @@ export const pickApprovedPitches = async <P>(
   for (let offset = 0; offset < ranked.length && approvedPitches.length < limit; offset += batchSize) {
     if (now() >= deadline) {
       console.error(`pitch lookups stopped at the time budget after ${offset} of ${ranked.length}`);
+      // The candidates left over were never judged, which looks the same as "nobody approved them".
+      // Say so, so the caller can retry while the edition is young instead of losing the pitch.
+      const error = new Error('pitch lookup time budget spent');
+      for (const { comment } of ranked.slice(offset)) options.onUnreadable?.(comment, 'budget', error);
       break;
     }
     const batch = ranked.slice(offset, offset + batchSize);
@@ -148,6 +159,7 @@ export const pickApprovedPitches = async <P>(
           return await repliesOf(comment.id);
         } catch (error) {
           console.error('pitch replies unreadable', error);
+          options.onUnreadable?.(comment, 'replies', error);
           return null;
         }
       })
@@ -169,6 +181,7 @@ export const pickApprovedPitches = async <P>(
           if (!(await options.verify(comment))) continue;
         } catch (error) {
           console.error('pitch verification failed', error);
+          options.onUnreadable?.(comment, 'check', error);
           continue;
         }
       }

@@ -7,13 +7,32 @@
  * are fixed strings built here, and the server rejects anything else, so a
  * username or free text can never reach the stream.
  */
-import { BATTLES_PER_DAY } from './game';
+import { BATTLES_PER_DAY, MAX_TOTAL_EVER } from './game';
 
 /** The one progress action SubClash reports: a battle was locked in. */
 export const JOURNEY_ACTION_BATTLE_LOCKED = 'battle_locked';
 
-/** Highest score a play can reach (100 per battle). */
-export const MAX_JOURNEY_SCORE = BATTLES_PER_DAY * 100;
+/**
+ * The quick guide, reported as progress while the journey runs. Only these
+ * three outcomes exist, and only as fixed strings (`tutorial_shown`, ...).
+ */
+export const JOURNEY_ACTION_TUTORIAL = 'tutorial';
+
+export const TUTORIAL_EVENTS = ['shown', 'skipped', 'completed'] as const;
+export type TutorialEvent = (typeof TUTORIAL_EVENTS)[number];
+
+/** `tutorial_shown`, `tutorial_skipped`, `tutorial_completed`. */
+export const tutorialDetails = (event: TutorialEvent): string => `tutorial_${event}`;
+
+/** Matches exactly what `tutorialDetails` can produce. */
+export const isTutorialDetails = (value: string): boolean =>
+  TUTORIAL_EVENTS.some((event) => tutorialDetails(event) === value);
+
+/**
+ * Highest score a play can reach on any day: 300 before the Showdown, 400 from it on. The cap is
+ * the most any edition can pay, so it never flattens a real score.
+ */
+export const MAX_JOURNEY_SCORE = MAX_TOTAL_EVER;
 
 /**
  * Progress after `locked` battles. The last milestone (1.0) is left for the

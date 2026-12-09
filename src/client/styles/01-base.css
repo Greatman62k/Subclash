@@ -33,6 +33,13 @@
   --shadow-knob: rgb(0 0 0 / 0.6);
   color-scheme: dark;
   --radius: 14px;
+  /* Arena theme (10-arena.css onward) */
+  --steel-hi: #a9b6c3;
+  --steel-mid: #59656f;
+  --steel-lo: #2d353e;
+  --neon: #3ee6ff;
+  --gold: #ffd35c;
+  --gold-deep: #7a5710;
 }
 
 html,
@@ -78,7 +85,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 4px;
+  gap: 8px;
   padding-top: 16px;
   padding-bottom: 16px;
 }

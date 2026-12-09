@@ -7,6 +7,7 @@ import {
 } from './edition-fixtures';
 import type { PlayerSeed } from './edition-fixtures';
 import { finalizePost } from './core/finalize';
+import { FINALIZE_BATCH_SIZE } from './finalize-utils';
 import { resetPreviousMemoForTests } from './core/hive/previous';
 import { aggKey, pitchedKey } from './core/hive/keys';
 import { DEFAULT_GRACE_MS } from './core/together';
@@ -250,7 +251,14 @@ describe('finalize throughput', () => {
   // (A real run is cut into 12-second slices by the scheduler; the clock here is virtual, so
   // one call finishes it, and the time it took is what a slice would have bought.)
   const PLAYERS = 400;
-  const BUDGET = { virtualMs: 1045, calls: 2113 };
+  // peak: the most calls on the wire at once. A batch is FINALIZE_BATCH_SIZE players and each
+  // player's three reads go out together, so it is 3 x the batch. (The page-level hMGet and the
+  // hScan before each batch run on their own, so they never add to it.) The batch is 50 until real
+  // Redis latency has been seen; at 100 this measured 155 ms, 2027 calls and a peak of 300.
+  const BUDGET = { virtualMs: 290, calls: 2046, peak: 150 };
+  // Devvit allows 40,000 commands a second per installation, shared with live traffic. At this
+  // test's 5 ms a call, finalize must stay under half of that; the rate rises as Redis gets faster.
+  const DEVVIT_CALLS_PER_SECOND = 40_000;
 
   it(`scores ${PLAYERS} players within its budget`, async (t) => {
     const slow = createFakeRedis(5, { virtualClock: true });
@@ -268,8 +276,15 @@ describe('finalize throughput', () => {
       const status = await finalizePost('t3_big', TODAY);
       assert.equal(status, 'finalized');
       const virtualMs = slow.clock() - since;
+      const peak = slow.peakInFlight(from);
       const calls = slow.callLog.slice(from).filter((call) => !call.queued).length;
-      t.diagnostic(`${PLAYERS} players in ${virtualMs} ms of round trips: ${(PLAYERS / (virtualMs / 1000)).toFixed(0)} players/s, ${calls} calls`);
+      t.diagnostic(`${PLAYERS} players in ${virtualMs} ms of round trips: ${(PLAYERS / (virtualMs / 1000)).toFixed(0)} players/s, ${calls} calls, at most ${peak} on the wire at once`);
+      const callsPerSecond = calls / (virtualMs / 1000);
+      t.diagnostic(`${Math.round(callsPerSecond)} calls/s at 5 ms a call; it would reach Devvit's ${DEVVIT_CALLS_PER_SECOND}/s if a call took ${(5 * callsPerSecond / DEVVIT_CALLS_PER_SECOND).toFixed(2)} ms`);
+      assert.ok(callsPerSecond <= DEVVIT_CALLS_PER_SECOND / 2, `rate: ${Math.round(callsPerSecond)} calls/s at 5 ms a call, over half of Devvit's limit`);
+      assert.ok(peak <= 3 * FINALIZE_BATCH_SIZE, `burst: ${peak} calls at once, more than three per player of a batch`);
+      assert.ok(peak <= BUDGET.peak, `burst: ${peak} calls at once, over the budget of ${BUDGET.peak}`);
+      assert.ok(peak >= BUDGET.peak, `burst: ${peak} calls at once, under the budget of ${BUDGET.peak}. An improvement: set the budget to ${peak}.`);
       assert.ok(virtualMs <= BUDGET.virtualMs, `time: ${virtualMs} ms, over the budget of ${BUDGET.virtualMs} ms`);
       assert.ok(virtualMs >= BUDGET.virtualMs, `time: ${virtualMs} ms, under the budget of ${BUDGET.virtualMs} ms. An improvement: set the budget to ${virtualMs}.`);
       assert.ok(calls <= BUDGET.calls, `calls: ${calls}, over the budget of ${BUDGET.calls}`);

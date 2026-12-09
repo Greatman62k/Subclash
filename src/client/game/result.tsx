@@ -25,13 +25,15 @@ type ResultProps = {
   onState: (state: GameState) => void;
   /** True right after the reveal, so a rank-up gets its celebration only once. */
   justPlayed?: boolean;
+  /** Opens "How to play", the guided first battle. Without it the button is not shown. */
+  onPractice?: () => void;
 };
 
 /**
  * The result screen: the score card up front, then the actions that matter
  * (alignment chart, post, what people are saying, subscribe), then everything else folded under "More".
  */
-export const Result = ({ state, onState, justPlayed = false }: ResultProps) => {
+export const Result = ({ state, onState, justPlayed = false, onPractice }: ResultProps) => {
   const mine = state.mine;
   const [placing, setPlacing] = useState(false);
   const [chartError, setChartError] = useState<string | null>(null);
@@ -93,7 +95,7 @@ export const Result = ({ state, onState, justPlayed = false }: ResultProps) => {
         <BattleCards mine={mine} yourPitch={state.yourPitch} />
       </Fold>
 
-      <Fold title="More" hint="share card, charts, standings">
+      <Fold title="More" hint="share card, charts, standings, how to play">
         <SharePitch state={state} mine={mine} />
         <Progress state={state} mine={mine} />
         <DayCharts mine={mine} />
@@ -109,6 +111,13 @@ export const Result = ({ state, onState, justPlayed = false }: ResultProps) => {
 
         <Standings war={state.war} last={state.last} />
         <Badges streak={mine.streak} />
+
+        {/* The way back to the guide for anyone who skipped it, or wants it again. */}
+        {onPractice && state.battles.length > 0 ? (
+          <button className="btn ghost" type="button" onClick={onPractice}>
+            How to play
+          </button>
+        ) : null}
       </Fold>
     </section>
   );

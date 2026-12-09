@@ -11,5 +11,8 @@ local-only/
 .codex/
 *.tsbuildinfo
 
-# Third-party source recordings for the sound set (see DEVELOPING.md)
+# Third-party source recordings for the sound set (see tools/build-sounds.py)
 tools/sound-src/
+
+# Render engine screenshots and style dumps
+render-engine/out/

@@ -49,11 +49,14 @@ export const savePostMetadata = async (
     await redis.expire(dayIndex, DAILY_TTL_SECONDS);
   }
   await expirePostData(post.id);
-  if (pitchedBattle?.pitchCommentId && pitchedBattle.pitchSourcePostId) {
+  // A test post is not linked to its pitch: the link is one-to-one (the comment points at one
+  // edition), so a test post made after the real edition would take the pointer from it, and
+  // deleting the pitch would then remove the test post and leave the real edition up.
+  if (!testPost && pitchedBattle?.pitchCommentId && pitchedBattle.pitchSourcePostId) {
     try {
       await linkPitchToSource(post.id, pitchedBattle.pitchSourcePostId, pitchedBattle.pitchCommentId);
       // Counted only once the link is in, so a pitch whose edition was removed is never credited.
-      if (!testPost && pitchedBattle.author) await creditPicked(post.id, pitchedBattle.author);
+      if (pitchedBattle.author) await creditPicked(post.id, pitchedBattle.author);
     } catch (error) {
       if (error instanceof PitchSourceRemovedError) {
         // A source post or pitch-comment deletion trigger can race this writer.

@@ -28,10 +28,6 @@
   color: var(--muted);
 }
 
-.app.splash {
-  gap: 8px;
-}
-
 /* --- Alignment chart ---------------------------------------------------- */
 
 .chart-grid {

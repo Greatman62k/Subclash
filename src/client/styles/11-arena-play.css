@@ -165,8 +165,10 @@
   border-color: transparent;
 }
 
-.app.play .fighter:hover:not(.selected):not(.dimmed) {
-  box-shadow: 0 0 0 1px #0a0f15, inset 0 0 26px rgb(0 0 0 / 0.7), 0 0 18px color-mix(in srgb, var(--side) 45%, transparent);
+@media (hover: hover) {
+  .app.play .fighter:hover:not(.selected):not(.dimmed) {
+    box-shadow: 0 0 0 1px #0a0f15, inset 0 0 26px rgb(0 0 0 / 0.7), 0 0 18px color-mix(in srgb, var(--side) 45%, transparent);
+  }
 }
 
 /* Picked: a gold frame and glow, a gold plaque, and a few sparks. */

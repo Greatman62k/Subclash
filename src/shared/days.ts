@@ -83,6 +83,16 @@ export const formatCountdownSeconds = (ms: number): string => {
 };
 
 /**
+ * The home card's line for a countdown to a fixed moment: seconds left, or once
+ * the moment has passed, that the next clash is up. It never wraps to a new
+ * 24-hour countdown, because the card on screen is still the old post.
+ */
+export const nextClashLine = (msLeft: number): string =>
+  msLeft <= 0
+    ? 'The next clash is live.'
+    : `Next clash in ${formatCountdownSeconds(msLeft)}.`;
+
+/**
  * Which day's post is the live one right now. A post goes up at POST_HOUR_UTC,
  * so before that hour yesterday's post is still the current one.
  */

@@ -9,8 +9,6 @@ import {
   CREATOR_USERNAME,
   questionOf,
   formatEditionDate,
-  formatCountdownSeconds,
-  msUntilNextClash,
   earlyNote,
   lastFightLine,
   hasShowdown,
@@ -20,6 +18,7 @@ import { fetchSplashState } from './api';
 import { badgeHintLine, errorMessage, pitchLiveLine, rankLine, yesterdayLine } from './format';
 import { Chase, ChaseMark, Crest, PolicyLinks, StatusEmblem, Wordmark } from './ui';
 import { StreakChip, StreakFlame } from './ui/flame';
+import { NextClash } from './ui/next-clash';
 
 /** Who made today's game: the community it runs in, the pitcher, the developer. */
 const creditLine = (state: SplashState, pitchedBy: string | undefined): string => {
@@ -41,8 +40,6 @@ const REFETCH_MIN_MS = 5 * 60_000;
 const Splash = () => {
   const [state, setState] = useState<SplashState | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [now, setNow] = useState(() => new Date());
-  const countdownActive = Boolean(state?.mine);
 
   useEffect(() => {
     fetchSplashState()
@@ -51,46 +48,20 @@ const Splash = () => {
   }, []);
 
   useEffect(() => {
-    // Tick the visible home countdown locally; never poll for the clock.
-    let tick: number | null = null;
-    const stopTick = () => {
-      if (tick === null) return;
-      window.clearInterval(tick);
-      tick = null;
-    };
-    const startTick = () => {
-      if (
-        !countdownActive ||
-        document.visibilityState !== 'visible' ||
-        tick !== null
-      ) {
-        return;
-      }
-      tick = window.setInterval(() => setNow(new Date()), 1000);
-    };
     // Player counts and results are refetched only when the post becomes visible
     // again, and at most once every few minutes, so a feed full of splash posts
-    // does not hammer the server.
+    // does not hammer the server. (The countdown ticks itself: see NextClash.)
     let lastFetch = Date.now();
     const refresh = () => {
-      setNow(new Date());
-      if (document.visibilityState !== 'visible') {
-        stopTick();
-        return;
-      }
-      startTick();
+      if (document.visibilityState !== 'visible') return;
       if (Date.now() - lastFetch < REFETCH_MIN_MS) return;
       lastFetch = Date.now();
       fetchSplashState().then((fresh) => { setState(fresh); setError(null); })
         .catch(() => { /* Preserve the last valid splash state. */ });
     };
-    startTick();
     document.addEventListener('visibilitychange', refresh);
-    return () => {
-      stopTick();
-      document.removeEventListener('visibilitychange', refresh);
-    };
-  }, [countdownActive]);
+    return () => document.removeEventListener('visibilitychange', refresh);
+  }, []);
 
   const retry = () => {
     setError(null);
@@ -159,7 +130,7 @@ const Splash = () => {
       ) : null}
       <p className="sub">
         {mine
-          ? `Next clash in ${formatCountdownSeconds(msUntilNextClash(now))}.`
+          ? <NextClash />
           : state.closed
           ? 'This edition has closed. Check back for the next daily clash.'
           : `${BATTLES_PER_DAY} battles. Call the winner, then guess the crowd.${hasShowdown(dayForEdition(state.dayNumber)) ? ' The last one is worth double.' : ''}`}

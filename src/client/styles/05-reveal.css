@@ -209,8 +209,10 @@
   cursor: pointer;
 }
 
-.evidence:hover {
-  border-color: var(--muted);
+@media (hover: hover) {
+  .evidence:hover {
+    border-color: var(--muted);
+  }
 }
 
 .evidence:focus-visible {

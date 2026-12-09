@@ -75,7 +75,7 @@ The "What people are saying" section in the game shows posts from that thread. I
 
 SubClash does not contact any outside services. It stores your Reddit username along with your picks, streak, personal bests, XP and two pitch counts (how many pitches you sent and how many were picked; numbers only, not a list of your pitches). This is used only to score your day and show your progress, and it expires within 30 days. Anonymous totals, such as how the crowd split, are kept for up to 180 days. The app does not store Reddit account IDs.
 
-SubClash also reports anonymous gameplay milestones to Reddit's Journeys analytics: the game loaded, you started, each battle you lock in, and that you finished with your points total. The events carry no username or text, though Reddit adds its own standard details to events it receives. The Privacy Policy has the full list.
+SubClash also reports anonymous gameplay milestones to Reddit's Journeys analytics: the game loaded, you started, each battle you lock in, whether the how-to-play guide was shown and whether it was skipped or finished (sent with your first lock, never on its own), and that you finished with your points total. The events carry no username or text, though Reddit adds its own standard details to events it receives. The Privacy Policy has the full list.
 
 When a post or comment is deleted on Reddit, the app removes the related data it holds. The app has no automatic trigger for account deletion, so the 30-day expiry is how personal records are cleared in that case.
 

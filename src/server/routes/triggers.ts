@@ -23,7 +23,7 @@ triggers.post('/on-app-install', async (c) => {
       return c.json<TriggerResponse>(
         {
           status: 'success',
-          message: `The daily post is scheduled for 14:00 UTC or is already published in r/${context.subredditName} (trigger: ${input.type})`,
+          message: `The daily post is already published in r/${context.subredditName}, or is not due yet (trigger: ${input.type})`,
         },
         200
       );

@@ -114,8 +114,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn,
-  .range.untouched::-webkit-slider-thumb {
+  .btn {
     transition: none;
     animation: none;
   }

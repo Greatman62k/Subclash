@@ -222,6 +222,7 @@
   align-items: center;
   justify-content: center;
   min-height: 52vh;
+  min-height: 52svh;
   text-align: center;
 }
 

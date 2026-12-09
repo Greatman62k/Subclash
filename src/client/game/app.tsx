@@ -29,6 +29,14 @@ export const App = () => {
   // is celebrated right after playing and not every time the post is reopened.
   const [justPlayed, setJustPlayed] = useState(false);
 
+  // "How to play", opened from the result's More panel: the first battle again,
+  // with the guide and nothing saved.
+  const [practicing, setPracticing] = useState(false);
+  const setPractice = (on: boolean) => {
+    setPracticing(on);
+    window.scrollTo(0, 0);
+  };
+
   // Fetch the sound clips once the first screen is up, so they never compete with it.
   const loaded = state !== null;
   useEffect(() => {
@@ -51,8 +59,26 @@ export const App = () => {
         }}
       />
     );
+  } else if (state.mine && practicing) {
+    body = (
+      <Ask
+        key="practice"
+        state={state}
+        index={0}
+        busy={false}
+        onLock={() => undefined}
+        practice={{ onExit: () => setPractice(false) }}
+      />
+    );
   } else if (state.mine) {
-    body = <Result state={state} onState={updateState} justPlayed={justPlayed} />;
+    body = (
+      <Result
+        state={state}
+        onState={updateState}
+        justPlayed={justPlayed}
+        onPractice={() => setPractice(true)}
+      />
+    );
   } else if (state.closed) {
     body = <ClosedEdition state={state} />;
   } else if (picks.length >= BATTLES_PER_DAY) {
@@ -89,7 +115,9 @@ export const App = () => {
       : state.mine
         ? revealing
           ? 'reveal'
-          : 'results'
+          : practicing
+            ? 'practice'
+            : 'results'
         : state.closed
           ? 'closed'
           : picks.length >= BATTLES_PER_DAY
@@ -99,14 +127,14 @@ export const App = () => {
   return (
     <main
       className={
-        state?.mine && !revealing
+        state?.mine && !revealing && !practicing
           ? 'app stage'
-          : screenKey.startsWith('ask-') || ['reveal', 'error', 'closed', 'submit', 'loading'].includes(screenKey)
+          : screenKey.startsWith('ask-') || ['practice', 'reveal', 'error', 'closed', 'submit', 'loading'].includes(screenKey)
             ? 'app play'
             : 'app'
       }
     >
-      <AppHeader finished={Boolean(state?.mine) && !revealing} />
+      <AppHeader finished={Boolean(state?.mine) && !revealing && !practicing} />
       <div className="page-transition" key={screenKey}>
         {body}
       </div>

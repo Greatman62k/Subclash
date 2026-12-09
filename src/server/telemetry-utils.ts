@@ -6,7 +6,9 @@
  */
 import {
   isBattleDetails,
+  isTutorialDetails,
   JOURNEY_ACTION_BATTLE_LOCKED,
+  JOURNEY_ACTION_TUTORIAL,
   MAX_JOURNEY_SCORE,
 } from '../shared/journey';
 
@@ -40,11 +42,16 @@ export const parseProgressEvent = (body: unknown): Parsed<ProgressEvent> => {
   if (typeof progress !== 'number' || !Number.isFinite(progress) || progress < 0 || progress > 1) {
     return { error: 'progress must be a number between 0 and 1.' };
   }
-  if (action !== undefined && action !== JOURNEY_ACTION_BATTLE_LOCKED) {
+  if (action !== undefined && action !== JOURNEY_ACTION_BATTLE_LOCKED && action !== JOURNEY_ACTION_TUTORIAL) {
     return { error: 'action is not one SubClash reports.' };
   }
-  if (actionDetails !== undefined && (typeof actionDetails !== 'string' || !isBattleDetails(actionDetails))) {
-    return { error: 'actionDetails is not one SubClash reports.' };
+  // The details must belong to the action: `battle_2` goes with `battle_locked`,
+  // `tutorial_skipped` with `tutorial`, and never the other way round.
+  if (actionDetails !== undefined) {
+    const known =
+      typeof actionDetails === 'string' &&
+      (action === JOURNEY_ACTION_TUTORIAL ? isTutorialDetails(actionDetails) : isBattleDetails(actionDetails));
+    if (!known) return { error: 'actionDetails is not one SubClash reports.' };
   }
   return {
     value: {

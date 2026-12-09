@@ -2,7 +2,9 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { BattleResult, GameState } from '../shared/game';
 import {
   BATTLES_PER_DAY,
+  BULLSEYE_MISS,
   EARLY_READ_PLAYERS,
+  POINTS_PER_BATTLE,
   questionOf,
   nameOf,
   nearMissFor,
@@ -18,6 +20,7 @@ import { Confetti, CrownBurst, Flash, FloatPoints } from './ui/celebrate';
 import { Mascot } from './ui/mascot';
 import { moodForVerdict } from './ui/mascot-mood';
 import { tierOf } from './ui/tier';
+import { markScoringTaught, scoringLine, shouldTeachScoring } from './game/tutorial';
 
 // The payoff, one beat at a time. After the last pick locks: a short "counting
 // the votes" pause, then each battle's numbers, the crowd and a verdict. The
@@ -88,10 +91,12 @@ type BeatProps = {
   before: number;
   /** What the whole day could pay, which the running total is out of. */
   maxTotal: number;
+  /** Said once, on a new player's first verdict: what the call and the crowd read are worth. */
+  teachScoring: boolean;
   onNext: () => void;
 };
 
-const Beat = ({ result, index, before, maxTotal, onNext }: BeatProps) => {
+const Beat = ({ result, index, before, maxTotal, teachScoring, onNext }: BeatProps) => {
   const [reduced] = useState(prefersReducedMotion);
   const [settled, setSettled] = useState(reduced);
   const [held, setHeld] = useState(false);
@@ -148,6 +153,11 @@ const Beat = ({ result, index, before, maxTotal, onNext }: BeatProps) => {
     timers.push(window.setTimeout(() => setSettled(true), SETTLE_MS + hitStop));
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, [settled, hitStop]);
+
+  // Once the line is on screen it has been taught, here and on every later visit.
+  useEffect(() => {
+    if (settled && teachScoring) markScoringTaught();
+  }, [settled, teachScoring]);
 
   useEffect(() => {
     if (!settled || counting) {
@@ -211,7 +221,7 @@ const Beat = ({ result, index, before, maxTotal, onNext }: BeatProps) => {
               delay={reduced ? 0 : verdict.tone === 'great' ? 0.25 : 0.1}
             />
             <VerdictChip result={result} />
-            {result.players >= EARLY_READ_PLAYERS && readMiss(result) <= 5 ? (
+            {result.players >= EARLY_READ_PLAYERS && readMiss(result) <= BULLSEYE_MISS ? (
               <p className="close-read-pop">Crowd read nailed.</p>
             ) : null}
             {nearMiss ? (
@@ -231,6 +241,11 @@ const Beat = ({ result, index, before, maxTotal, onNext }: BeatProps) => {
                 crowd
               </span>
             </p>
+            {teachScoring ? (
+              <p className="scoring-hint">
+                {scoringLine(Math.max(1, Math.round(result.max / POINTS_PER_BATTLE)))}
+              </p>
+            ) : null}
             <p className="reveal-running">
               {last ? 'Final total' : 'Running total'}{' '}
               <strong>{before + points}</strong> / {maxTotal}
@@ -280,6 +295,8 @@ type RevealProps = { state: GameState; onDone: () => void };
 export const Reveal = ({ state, onDone }: RevealProps) => {
   const [step, setStep] = useState(0);
   const next = useCallback(() => setStep((s) => s + 1), []);
+  // Decided once, as the reveal opens: the line belongs to the first verdict only.
+  const [teachScoring] = useState(shouldTeachScoring);
   const mine = state.mine;
   if (!mine) {
     return null;
@@ -300,6 +317,7 @@ export const Reveal = ({ state, onDone }: RevealProps) => {
         index={step - 1}
         before={before}
         maxTotal={mine.maxTotal}
+        teachScoring={teachScoring && step === 1}
         onNext={last ? onDone : next}
       />
     );

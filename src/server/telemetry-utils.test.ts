@@ -16,6 +16,14 @@ assert.deepStrictEqual(
 assert.deepStrictEqual(ok(parseProgressEvent({ journeyId: 'j1', progress: 0 })), { journeyId: 'j1', progress: 0 });
 assert.deepStrictEqual(ok(parseProgressEvent({ journeyId: 'j1', progress: 1 })), { journeyId: 'j1', progress: 1 });
 
+// progress: the quick guide's outcomes
+for (const details of ['tutorial_shown', 'tutorial_skipped', 'tutorial_completed']) {
+  assert.deepStrictEqual(
+    ok(parseProgressEvent({ journeyId: 'j1', progress: 0.25, action: 'tutorial', actionDetails: details })),
+    { journeyId: 'j1', progress: 0.25, action: 'tutorial', actionDetails: details }
+  );
+}
+
 // progress: malformed or out of range
 bad(parseProgressEvent(null), 'null body');
 bad(parseProgressEvent([]), 'array body');
@@ -32,6 +40,10 @@ bad(parseProgressEvent({ journeyId: 'j', progress: 0.5, action: 'u/someone_name'
 bad(parseProgressEvent({ journeyId: 'j', progress: 0.5, action: 'battle_locked', actionDetails: 'u/someone_name' }), 'free-text details');
 bad(parseProgressEvent({ journeyId: 'j', progress: 0.5, actionDetails: 'battle_4' }), 'battle number out of range');
 bad(parseProgressEvent({ journeyId: 'j', progress: 0.5, actionDetails: 7 }), 'non-string details');
+bad(parseProgressEvent({ journeyId: 'j', progress: 0.5, action: 'tutorial', actionDetails: 'battle_1' }), 'battle details on the tutorial action');
+bad(parseProgressEvent({ journeyId: 'j', progress: 0.5, action: 'battle_locked', actionDetails: 'tutorial_shown' }), 'tutorial details on the battle action');
+bad(parseProgressEvent({ journeyId: 'j', progress: 0.5, action: 'tutorial', actionDetails: 'tutorial_replayed' }), 'unknown tutorial outcome');
+bad(parseProgressEvent({ journeyId: 'j', progress: 0.5, actionDetails: 'tutorial_shown' }), 'tutorial details with no action');
 const extra = ok(parseProgressEvent({ journeyId: 'j', progress: 0.5, username: 'someone' }));
 assert.ok(!('username' in extra), 'unknown fields are dropped');
 
@@ -46,7 +58,12 @@ bad(parseEndEvent({ journeyId: 'j', complete: 'yes' }), 'non-boolean complete');
 bad(parseEndEvent({ journeyId: 'j', game: 'won' }), 'non-object game');
 bad(parseEndEvent({ journeyId: 'j', game: { score: 10 } }), 'missing win');
 bad(parseEndEvent({ journeyId: 'j', game: { win: true } }), 'missing score');
-bad(parseEndEvent({ journeyId: 'j', game: { win: true, score: 301 } }), 'score above 300');
+// A Showdown day pays up to 400, so 400 is a real score and must be accepted.
+assert.deepStrictEqual(
+  ok(parseEndEvent({ journeyId: 'j', complete: true, game: { win: true, score: 400 } })),
+  { journeyId: 'j', complete: true, game: { win: true, score: 400 } }
+);
+bad(parseEndEvent({ journeyId: 'j', game: { win: true, score: 401 } }), 'score above the most a day can pay');
 bad(parseEndEvent({ journeyId: 'j', game: { win: true, score: -1 } }), 'negative score');
 bad(parseEndEvent({ journeyId: 'j', game: { win: true, score: 1.5 } }), 'fractional score');
 const endExtra = ok(parseEndEvent({ journeyId: 'j', game: { win: false, score: 0, name: 'someone' } }));

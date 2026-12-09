@@ -6,7 +6,9 @@ import { pickApprovedPitches } from '../../pitch-select';
 import { loadBannedWords } from '../banned-words';
 import { readPitchRecord } from '../claims';
 import { judgePitch } from '../../pitch-hash';
+import { readListingPages } from '../../listing-utils';
 import type { PitchComment } from '../../pitch-select';
+import { editionPostTimeMs } from './edition-time';
 import {
   isPostId,
   postDeletedKey,
@@ -15,6 +17,25 @@ import {
 } from '../hive';
 
 const MIN_PITCH_SCORE = 2;
+
+/**
+ * How long after an edition's post time a failed read of yesterday's thread fails the build. A
+ * failed read looks like a thread with no pitches, and the battles are fixed once built, so quietly
+ * carrying on would cost the day its community pitch for good. Inside this window the build fails
+ * instead and the scheduler retries (every 30 minutes, see daily-state), so a short Reddit error
+ * costs nothing. It is bounded because some failures never clear, and a day with no post at all is
+ * worse than a day with no pitch: after the window the build carries on without one. 45 minutes
+ * allows two attempts, at the post time and 30 minutes on.
+ */
+export const PITCH_STRICT_WINDOW_MS = 45 * 60 * 1000;
+
+const pitchReadIsStrict = (day: number): boolean => Date.now() < editionPostTimeMs(day) + PITCH_STRICT_WINDOW_MS;
+
+/** The most top-level comments read from yesterday's thread, and how many each request fetches. */
+export const PITCH_LISTING_LIMIT = 1000;
+export const PITCH_LISTING_PAGE_SIZE = 100;
+/** Moderators read to find who may approve a pitch. A larger team than 100 must not lose its later moderators' decisions. */
+export const MODERATOR_LISTING_LIMIT = 1000;
 
 const toPitchComment = (comment: {
   id: string;
@@ -42,7 +63,9 @@ const toPitchComment = (comment: {
  * best score first (at most MAX_RANKED_PITCHES). The build tries them in
  * order, so a pitch that cannot be resolved does not cost the day its pitch.
  * Supports both top-level comments and replies to the game's pinned starter
- * comment. A pitch its author edited is skipped, because the body read here
+ * comment. A read that fails, including a pitch whose replies or check could not be read, or whose lookup ran out of time, throws
+ * while the edition is young (see PITCH_STRICT_WINDOW_MS); after that it returns what was read.
+ * A pitch its author edited is skipped, because the body read here
  * is the current one and may not be what a moderator approved. Reddit's edited
  * flag can fail open, so a pitch the app posted must also match its fingerprint
  * (`pitch-hash.ts`); one posted before fingerprints were kept is not used.
@@ -56,18 +79,45 @@ export const findCommunityPitches = async (day: number): Promise<CommunityPitch[
     const subredditName = context.subredditName;
     if (!subredditName) return [];
     const [comments, appUser, promptId, moderators, banned] = await Promise.all([
-      reddit.getComments({ postId: previousPostId, sort: 'top', limit: 1000, pageSize: 100 }).all(),
+      // The listing is sorted by score, best first, and a pitch needs MIN_PITCH_SCORE to count. So
+      // reading stops at the first page where no comment reaches it: nothing after that page can
+      // be a pitch. A busy thread costs a page or two, not the ten that reading to the limit did.
+      // The whole page has to fall short, not just its first or last comment, so a pinned comment
+      // or a page that is not perfectly ordered cannot end the read early.
+      readListingPages(
+        reddit.getComments({
+          postId: previousPostId,
+          sort: 'top',
+          limit: PITCH_LISTING_LIMIT,
+          pageSize: PITCH_LISTING_PAGE_SIZE,
+        }),
+        {
+          pageSize: PITCH_LISTING_PAGE_SIZE,
+          limit: PITCH_LISTING_LIMIT,
+          done: (page) => page.every((comment) => comment.score < MIN_PITCH_SCORE),
+        }
+      ),
       reddit.getAppUser(),
       redis.get(promptCommentKey(previousPostId)),
-      reddit.getModerators({ subredditName, limit: 100, pageSize: 100 }).all(),
+      reddit.getModerators({ subredditName, limit: MODERATOR_LISTING_LIMIT, pageSize: 100 }).all(),
       loadBannedWords(),
     ]);
     const repliesOf = async (commentId: string): Promise<PitchComment[]> =>
       (await reddit.getCommentById(T1(commentId)).then((comment) => comment.replies.all())).map(toPitchComment);
     // The listing holds top-level comments only, so a pitch written as a reply
     // to the pinned starter comment has to be read from that comment.
-    const underSticky = promptId?.startsWith('t1_') ? await repliesOf(promptId).catch(() => []) : [];
+    // A starter comment a moderator deleted cannot be read, and that is no reason to fail the build,
+    // so this read alone is allowed to come back empty.
+    const underSticky = promptId?.startsWith('t1_')
+      ? await repliesOf(promptId).catch((error) => {
+          console.warn('the starter comment\'s replies could not be read', error);
+          return [];
+        })
+      : [];
+    // Pitches that could not be judged because a read failed. One of them may be the day's pitch.
+    let unreadable = 0;
     const selected = await pickApprovedPitches({
+      onUnreadable: () => { unreadable += 1; },
       comments: [...comments.map(toPitchComment), ...underSticky],
       rootIds: new Set(promptId ? [previousPostId, promptId] : [previousPostId]),
       moderators: new Set(moderators.map((moderator) => moderator.username.toLowerCase())),
@@ -87,6 +137,12 @@ export const findCommunityPitches = async (day: number): Promise<CommunityPitch[
         return verdict === 'ok';
       },
     });
+    // A pitch skipped for a failed read looks the same as one nobody approved, and the battles are
+    // fixed once built. Early in the window the build fails and retries; after it, what was read
+    // is used.
+    if (unreadable > 0 && pitchReadIsStrict(day)) {
+      throw new Error(`${unreadable} pitch candidate${unreadable === 1 ? '' : 's'} could not be read`);
+    }
     return selected.map(({ pitch, comment }) => ({
       ...pitch,
       author: comment.authorName,
@@ -95,6 +151,8 @@ export const findCommunityPitches = async (day: number): Promise<CommunityPitch[
     }));
   } catch (error) {
     console.error('findCommunityPitches failed', error);
+    // Early in the window the build fails and retries; late in it, it goes ahead without a pitch.
+    if (pitchReadIsStrict(day)) throw error;
     return [];
   }
 };

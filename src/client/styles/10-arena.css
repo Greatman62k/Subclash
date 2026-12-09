@@ -5,15 +5,6 @@
  * stylesheets.ts), so at equal specificity it wins.
  */
 
-:root {
-  --steel-hi: #a9b6c3;
-  --steel-mid: #59656f;
-  --steel-lo: #2d353e;
-  --neon: #3ee6ff;
-  --gold: #ffd35c;
-  --gold-deep: #7a5710;
-}
-
 /* --- Backdrop: arena grid and the floodlights either side of the bolt ---- */
 
 .app.stage {
@@ -339,8 +330,10 @@
   filter: drop-shadow(0 0 3px var(--bracket));
 }
 
-.results .chart-cell:hover:not(:disabled):not(.shown) {
-  box-shadow: inset 0 0 16px rgb(0 0 0 / 0.8), 0 0 14px rgb(62 230 255 / 0.4);
+@media (hover: hover) {
+  .results .chart-cell:hover:not(:disabled):not(.shown) {
+    box-shadow: inset 0 0 16px rgb(0 0 0 / 0.8), 0 0 14px rgb(62 230 255 / 0.4);
+  }
 }
 
 /* Chosen (before placing) or yours (after): a gold glow and your community's crest. */

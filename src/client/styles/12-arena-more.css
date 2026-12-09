@@ -632,8 +632,10 @@
   box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.55);
 }
 
-.results .evidence:hover {
-  border-color: var(--neon);
+@media (hover: hover) {
+  .results .evidence:hover {
+    border-color: var(--neon);
+  }
 }
 
 .results .evidence-sub {
@@ -654,9 +656,11 @@
   box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.55);
 }
 
-.results .take:hover {
-  border-color: var(--neon);
-  border-left-color: var(--gold);
+@media (hover: hover) {
+  .results .take:hover {
+    border-color: var(--neon);
+    border-left-color: var(--gold);
+  }
 }
 
 .results .take-text {

@@ -74,12 +74,21 @@ export const recordBestsForDay = async (
     // player in a finalize batch, so watching it made them abort each other.
     const tx = await redis.watch(key, deletedKey);
     try {
-      if (await redis.get(deletedKey)) {
+      // The three reads are independent, so they go out together: one round trip
+      // instead of three. They are all issued after WATCH, so a write to the
+      // bests hash or the deleted flag from here on fails the commit and sends the
+      // loser round again, exactly as when they were read one after another. The
+      // marker is not watched, but the bests hash is written by every commit, so
+      // a rival that marks this player first has always touched a watched key.
+      const [deleted, done, stored] = await Promise.all([
+        redis.get(deletedKey),
+        redis.hGet(finalizedKey, username),
+        redis.hGetAll(key),
+      ]);
+      if (deleted) {
         await tx.unwatch();
         return readBests(username);
       }
-      const done = await redis.hGet(finalizedKey, username);
-      const stored = await redis.hGetAll(key);
       const previous: Bests = {
         day: int(stored['day']),
         streak: int(stored['streak']),

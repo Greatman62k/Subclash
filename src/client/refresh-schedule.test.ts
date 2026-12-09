@@ -20,7 +20,7 @@ const HOUR = 60 * MINUTE;
 describe('the schedule is pinned', () => {
   it('starts at 15 s, tops out at 2 minutes, and gives a returning page a 30 s gap', () => {
     // Changing any of these changes what every open result costs the server:
-    // do it on purpose, and update the notes in DEVELOPING.md with it.
+    // do it on purpose. Nothing else holds these numbers, so the test is the record.
     assert.strictEqual(POLL_FIRST_MS, 15_000);
     assert.strictEqual(POLL_MAX_MS, 120_000);
     assert.strictEqual(VISIBLE_MIN_GAP_MS, 30_000);

@@ -2,7 +2,7 @@ import { redis } from '@devvit/web/server';
 import type { BattleDef } from '../../content';
 import { dailyCreationKey } from '../hive';
 
-const DAILY_LEASE_MS = 20 * 60 * 1000;
+export const DAILY_LEASE_MS = 20 * 60 * 1000;
 export const DAILY_TTL_SECONDS = 60 * 60 * 24 * 400;
 
 export type DailyState = {
@@ -70,6 +70,8 @@ export const claimDailyCreation = async (
         owner,
         updatedAt: Date.now(),
         ...(previous?.battles ? { battles: previous.battles } : {}),
+        // The post an earlier attempt submitted, so a retry reads it by id instead of searching for it.
+        ...(previous?.postId ? { postId: previous.postId } : {}),
       };
       await tx.multi();
       await tx.set(key, JSON.stringify(next));

@@ -49,7 +49,10 @@ export const SEED_WEIGHT = 3;
  */
 export const EARLY_READ_PLAYERS = 10;
 
-/** UTC hour the daily post goes up. Must match the cron in devvit.json. */
+/**
+ * UTC hour the daily post goes up. The scheduler runs every 15 minutes (devvit.json) and the first
+ * run at or after this hour makes the day's post, so this is the only place the hour is set.
+ */
 export const POST_HOUR_UTC = 14;
 
 /** A battle needs this many real players before we call its split. */

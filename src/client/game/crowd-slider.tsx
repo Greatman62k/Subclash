@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, Ref } from 'react';
 import type { Battle, Side } from '../../shared/game';
-import { BULLSEYE_MISS, CALL_POINTS, CROWD_POINTS } from '../../shared/game';
+import { BULLSEYE_MISS } from '../../shared/game';
 import { detent, detentCenter } from '../haptics';
 import { playDetent } from '../sound';
 import { DETENT_CENTER, DETENT_STEP, bullseyeBand, detentBetween } from './detents';
@@ -13,10 +13,10 @@ type CrowdSliderProps = {
   onChange: (value: number) => void;
   /** Until a winner is picked the slider is shown but can't be moved. */
   locked: boolean;
-  /** What this battle's points are multiplied by: 2 for the Showdown. */
-  weight?: number;
+  /** Only used to highlight the slider while the guide is on its step. */
   tutorialStep?: TutorialStep | null;
-  onSkipTutorial?: () => void;
+  /** The slider block itself, so the guide's bubble can point at it. */
+  blockRef?: Ref<HTMLDivElement>;
 };
 
 const readout = (battle: Battle, value: number | null): string => {
@@ -31,10 +31,6 @@ const readout = (battle: Battle, value: number | null): string => {
     : `${100 - value}% back ${battle.b}`;
 };
 
-/** What a battle is worth, said once before the first pick so the reveal holds no surprise. */
-const stakesFor = (weight: number): string =>
-  `Call: ${CALL_POINTS * weight} · Crowd read: up to ${CROWD_POINTS * weight} · within ${BULLSEYE_MISS} is a Bullseye`;
-
 /** A notch under the track at every DETENT_STEP, except the centre, which has its own mark. */
 const NOTCHES = Array.from(
   { length: 100 / DETENT_STEP - 1 },
@@ -46,9 +42,8 @@ export const CrowdSlider = ({
   value,
   onChange,
   locked,
-  weight = 1,
   tutorialStep = null,
-  onSkipTutorial,
+  blockRef,
 }: CrowdSliderProps) => {
   const ref = useRef<HTMLInputElement>(null);
   // Where the thumb was at the last change, to tell which notches a drag passed.
@@ -73,34 +68,15 @@ export const CrowdSlider = ({
   const lead: Side | null =
     value === null || value === 50 ? null : value > 50 ? 'A' : 'B';
   const band = value === null ? null : bullseyeBand(value, BULLSEYE_MISS);
-  let instruction = 'Pick a side, then guess the crowd split.';
-  if (tutorialStep === 'winner') {
-    instruction = 'Quick guide 1/2: Tap the community you think wins.';
-  } else if (tutorialStep === 'crowd') {
-    instruction = `Quick guide 2/2: Guess what percentage of players will back ${battle.a}, then lock in.`;
-  }
   const sliderClass = [
     'slider-block',
     locked ? 'locked' : '',
     tutorialStep === 'crowd' ? 'tutorial-crowd' : '',
   ].filter(Boolean).join(' ');
   return (
-    <div className={sliderClass}>
-      <div className="slider-instruction">
-        <p className="slider-label" aria-live="polite">
-          {instruction}
-        </p>
-        {tutorialStep && onSkipTutorial ? (
-          <button
-            className="tutorial-skip"
-            type="button"
-            aria-label="Skip tutorial"
-            onClick={onSkipTutorial}
-          >
-            Skip
-          </button>
-        ) : null}
-      </div>
+    <div ref={blockRef} className={sliderClass}>
+      {/* The label never changes, so the guide cannot make the slider jump. */}
+      <p className="slider-label">Pick a side, then guess the crowd split.</p>
       <div className="range-wrap">
         {/* The Bullseye zone: a bracket under the thumb. If the crowd lands inside it, the read is a Bullseye. */}
         {band ? (
@@ -152,7 +128,6 @@ export const CrowdSlider = ({
           </span>
         </span>
       </div>
-      <p className="stakes">{stakesFor(weight)}</p>
       {/* The same zone in numbers, so "within 5" is something the player can aim at. */}
       <p className="stakes zone">
         {band

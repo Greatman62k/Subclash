@@ -1,6 +1,7 @@
 import { reddit, redis } from '@devvit/web/server';
 import { T3 } from '@devvit/shared-types/tid.js';
 import type { BattleDef } from '../../content';
+import { readListingPages } from '../../listing-utils';
 import {
   POST_DATA_TTL_SECONDS,
   TEST_POST_TTL_SECONDS,
@@ -13,8 +14,44 @@ import {
 
 const STARTER_COMMENT_PREFIX = 'Back a community, then guess how the crowd splits.';
 
-/** Most comments read when looking for the starter comment. */
-const STARTER_SCAN_LIMIT = 1000;
+/** Most comments read when looking for the starter comment, and how many each request fetches. */
+export const STARTER_SCAN_LIMIT = 1000;
+export const STARTER_SCAN_PAGE_SIZE = 100;
+
+type ThreadComment = Awaited<ReturnType<ReturnType<typeof reddit.getComments>['get']>>[number];
+
+/**
+ * Reads a post's comments a page at a time until `isIt` matches one, and returns that comment, or
+ * undefined when none matches, with how many comments were read. The starter comment is the app's
+ * first comment on the post, so it is among the OLDEST: `old` finds it on the first page whatever
+ * the crowd has since written, where reading newest first had to read to the end of a busy thread
+ * (and could not reach it at all past the limit). A comment the app has only just written is among
+ * the newest: `new` finds it on the first page.
+ */
+const findInThread = async (
+  postId: string,
+  sort: 'old' | 'new',
+  isIt: (comment: ThreadComment) => boolean | Promise<boolean>
+): Promise<{ found: ThreadComment | undefined; read: number }> => {
+  let found: ThreadComment | undefined;
+  const comments = await readListingPages(
+    reddit.getComments({ postId: T3(postId), sort, limit: STARTER_SCAN_LIMIT, pageSize: STARTER_SCAN_PAGE_SIZE }),
+    {
+      pageSize: STARTER_SCAN_PAGE_SIZE,
+      limit: STARTER_SCAN_LIMIT,
+      done: async (page) => {
+        for (const comment of page) {
+          if (await isIt(comment)) {
+            found = comment;
+            return true;
+          }
+        }
+        return false;
+      },
+    }
+  );
+  return { found, read: comments.length };
+};
 
 export const ensureStarterComment = async (postId: string, battles: BattleDef[]) => {
   if (await redis.get(postDeletedKey(postId))) return;
@@ -23,14 +60,14 @@ export const ensureStarterComment = async (postId: string, battles: BattleDef[])
   // Redis is only a hint: verify the comment still exists and is still pinned.
   // A moderator may have removed/unpinned it since the previous request.
   const storedId = await redis.get(promptCommentKey(postId));
-  const [existingComments, appUser] = await Promise.all([
-    reddit.getComments({ postId: T3(postId), sort: 'new', limit: STARTER_SCAN_LIMIT, pageSize: 100 }).all(),
-    reddit.getAppUser(),
-  ]);
-  const existing = existingComments.find((comment) =>
+  const appUserPromise = reddit.getAppUser();
+  const isStarter = async (comment: ThreadComment): Promise<boolean> =>
     (storedId ? comment.id === storedId : false) ||
-    (comment.authorName === appUser?.username && comment.body.startsWith(STARTER_COMMENT_PREFIX))
-  );
+    (comment.authorName === (await appUserPromise)?.username && comment.body.startsWith(STARTER_COMMENT_PREFIX));
+  const [{ found: existing, read: commentsRead }] = await Promise.all([
+    findInThread(postId, 'old', isStarter),
+    appUserPromise,
+  ]);
   if (existing) {
     await redis.set(promptCommentKey(postId), existing.id);
     await redis.expire(
@@ -38,8 +75,7 @@ export const ensureStarterComment = async (postId: string, battles: BattleDef[])
       await isTestPost(postId) ? TEST_POST_TTL_SECONDS : POST_DATA_TTL_SECONDS
     );
     if (!existing.stickied) await existing.distinguish(true);
-    const confirmed = (await reddit.getComments({ postId: T3(postId), sort: 'new', limit: 1000, pageSize: 100 }).all())
-      .find((comment) => comment.id === existing.id);
+    const { found: confirmed } = await findInThread(postId, 'old', (comment) => comment.id === existing.id);
     if (!confirmed || await redis.get(promptSuppressedKey(postId)) === '1' || await redis.get(postDeletedKey(postId))) {
       await redis.del(promptCommentKey(postId));
       await suppressPromptCreation(postId);
@@ -50,10 +86,10 @@ export const ensureStarterComment = async (postId: string, battles: BattleDef[])
     return;
   }
   if (storedId) {
-    // On a very busy post the newest-first read is cut off at the scan limit and
-    // the (older) starter comment may simply be past the end. Not seeing it then
-    // proves nothing, so leave the stored pointer alone.
-    if (existingComments.length >= STARTER_SCAN_LIMIT) return;
+    // On a very busy post the read is cut off at the scan limit. The starter is among the oldest
+    // comments, so it is almost always inside the cut, but not seeing it after a read that hit the
+    // limit still proves nothing, so leave the stored pointer alone.
+    if (commentsRead >= STARTER_SCAN_LIMIT) return;
     // A stored prompt that is no longer present was removed by a user or mod.
     // Never replace it with a new sticky comment.
     await redis.del(promptCommentKey(postId));
@@ -91,8 +127,7 @@ export const ensureStarterComment = async (postId: string, battles: BattleDef[])
     return;
   }
   await comment.distinguish(true);
-  const confirmed = (await reddit.getComments({ postId: T3(postId), sort: 'new', limit: 1000, pageSize: 100 }).all())
-    .find((candidate) => candidate.id === comment.id);
+  const { found: confirmed } = await findInThread(postId, 'new', (candidate) => candidate.id === comment.id);
   if (!confirmed || await redis.get(promptSuppressedKey(postId)) === '1' || await redis.get(postDeletedKey(postId))) {
     await redis.del(promptCommentKey(postId));
     await suppressPromptCreation(postId);

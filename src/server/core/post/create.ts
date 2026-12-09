@@ -2,8 +2,6 @@ import { context, reddit, redis } from '@devvit/web/server';
 import {
   APP_NAME,
   BATTLES_PER_DAY,
-  LEGACY_APP_NAMES,
-  POST_HOUR_UTC,
   editionFor,
   gameDayFor,
 } from '../../../shared/game';
@@ -11,32 +9,29 @@ import { postDeletedKey } from '../hive';
 import { buildBattles } from '../reddit-data';
 import { findCommunityPitches } from './community-pitch';
 import { claimDailyCreation, updateOwnedDailyState } from './daily-state';
+import { findExistingDailyPost, findRecordedDailyPost } from './existing-post';
 import { learnFromBattles } from '../communities';
 import { savePostMetadata } from './metadata';
 import { PitchSourceRemovedError } from './pitch-link';
 import { ensureStarterComment } from './starter-comment';
 
-const findExistingDailyPost = async (day: number) => {
-  const subredditName = context.subredditName;
-  if (!subredditName) return null;
-  const prefixes = [APP_NAME, ...LEGACY_APP_NAMES].map((name) => `${name} #${editionFor(day)}:`);
-  const [posts, appUser] = await Promise.all([
-    reddit.getNewPosts({ subredditName, limit: 1000, pageSize: 100 }).all(),
-    reddit.getAppUser(),
-  ]);
-  return posts.find((post) =>
-    post.authorName === appUser?.username && prefixes.some((prefix) => post.title.startsWith(prefix))
-  ) ?? null;
+/** What `createPost` reads Reddit with. Tests pass their own; the app uses the real ones. */
+export type CreatePostDeps = {
+  findPitches?: typeof findCommunityPitches;
+  build?: typeof buildBattles;
 };
 
 /**
  * Creates the current edition only. Daily creation uses a recoverable lease:
- * prepared battle data survives a crash, and a retry searches Reddit for a
- * post already submitted before attempting another submission.
+ * prepared battle data survives a crash, and the id of the post is recorded the moment Reddit
+ * returns it. A retry reads that post by id, or, when a crash came before the id was written,
+ * searches Reddit for a post already submitted, before attempting another submission.
  */
-export const createPost = async (testPost = false) => {
+export const createPost = async (testPost = false, deps: CreatePostDeps = {}) => {
   const now = new Date();
-  if (!testPost && now.getUTCHours() < POST_HOUR_UTC) return null;
+  // The live edition is the one `gameDayFor` names: before POST_HOUR_UTC that is still yesterday's.
+  // No hour check here, so a post that failed all afternoon is still retried after midnight, and an
+  // install before the post time gets the live edition at once. A complete day is a cheap no-op.
   const day = gameDayFor(now);
   if (day < 0) return null;
   const owner = testPost ? `test-${Date.now()}-${Math.random().toString(36).slice(2)}` : null;
@@ -44,11 +39,13 @@ export const createPost = async (testPost = false) => {
   if (!testPost && !claim) return null;
   const claimOwner = owner ?? claim!.owner;
   let battles = claim?.previous?.battles;
-  let submittedPostId: string | null = null;
+  // The post this edition already has, once known: recorded by an earlier attempt, found by a
+  // search, or submitted by this one. A failure keeps it in the day's state.
+  let knownPostId: string | null = claim?.previous?.postId ?? null;
   try {
     if (!battles || battles.length !== BATTLES_PER_DAY) {
-      const pitches = await findCommunityPitches(day);
-      battles = await buildBattles(day, pitches);
+      const pitches = await (deps.findPitches ?? findCommunityPitches)(day);
+      battles = await (deps.build ?? buildBattles)(day, pitches);
       if (battles.length !== BATTLES_PER_DAY) {
         throw new Error(`Only ${battles.length} of ${BATTLES_PER_DAY} battles could be built from the Reddit API`);
       }
@@ -56,10 +53,19 @@ export const createPost = async (testPost = false) => {
 
     const titlePrefix = `${APP_NAME} #${editionFor(day)}:`;
     if (!testPost && claim?.previous?.status === 'prepared') {
-      const existing = await findExistingDailyPost(day);
+      // A post recorded by an earlier attempt is read by id, which also finds one that has since been
+      // removed. Without one (a crash before it was recorded) the subreddit's list is searched.
+      const recorded = claim.previous.postId ? await findRecordedDailyPost(claim.previous.postId) : null;
+      const existing = recorded ?? await findExistingDailyPost(day);
       if (existing) {
+        knownPostId = existing.id;
         await savePostMetadata(existing, day, battles, false);
-        if (await redis.get(postDeletedKey(existing.id)) === '1') return null;
+        if (await redis.get(postDeletedKey(existing.id)) === '1') {
+          // A deleted post is final, as on every other path: without this the next run would find
+          // nothing to adopt and submit a new post in its place.
+          await updateOwnedDailyState(day, claimOwner, { status: 'complete', owner: 'deleted', updatedAt: Date.now() });
+          return null;
+        }
         await ensureStarterComment(existing.id, battles);
         if (await redis.get(postDeletedKey(existing.id)) === '1') {
           await updateOwnedDailyState(day, claimOwner, { status: 'complete', owner: 'deleted', updatedAt: Date.now() });
@@ -99,7 +105,14 @@ export const createPost = async (testPost = false) => {
         ].join('\n'),
       },
     });
-    submittedPostId = post.id;
+    knownPostId = post.id;
+    // Record the id before anything else can fail, so a retry reads this post by id rather than
+    // searching for it. Best effort: a crash before it lands is still covered by the search.
+    if (!testPost) {
+      await updateOwnedDailyState(day, claimOwner, {
+        status: 'prepared', owner: claimOwner, updatedAt: Date.now(), battles, postId: post.id,
+      }).catch(() => false);
+    }
     await savePostMetadata(post, day, battles, testPost);
     if (await redis.get(postDeletedKey(post.id)) === '1') {
       if (!testPost) await updateOwnedDailyState(day, claimOwner, { status: 'complete', owner: 'deleted', updatedAt: Date.now() });
@@ -125,7 +138,7 @@ export const createPost = async (testPost = false) => {
       await updateOwnedDailyState(day, claimOwner, { status: 'pending', owner: claimOwner, updatedAt: Date.now() }).catch(() => false);
       return null;
     }
-    if (!testPost && submittedPostId && await redis.get(postDeletedKey(submittedPostId)) === '1') {
+    if (!testPost && knownPostId && await redis.get(postDeletedKey(knownPostId)) === '1') {
       await updateOwnedDailyState(day, claimOwner, { status: 'complete', owner: 'deleted', updatedAt: Date.now() }).catch(() => false);
       return null;
     }
@@ -138,6 +151,7 @@ export const createPost = async (testPost = false) => {
         owner: claimOwner,
         updatedAt: Date.now(),
         ...(battles?.length === BATTLES_PER_DAY ? { battles } : {}),
+        ...(battles?.length === BATTLES_PER_DAY && knownPostId ? { postId: knownPostId } : {}),
       }).catch(() => false);
     }
     // The next scheduled run searches Reddit for a post that may already have
