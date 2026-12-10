@@ -1,0 +1,105 @@
+/*
+ * Splash: the matchup is a picture, not a control.
+ *
+ * On the feed card the two communities used to wear the same steel frames,
+ * corner brackets and glow as the real pick cards inside the game, and the
+ * button under them said "Pick your side". Together they read as a game
+ * already in progress with cards that do nothing when tapped. Here the two
+ * corners are flat: no frame, no bracket, no panel, no glow, no shadow. Only a
+ * thin ring in the side's colour is left on the crest, and VS is a small muted
+ * label. The one raised, gold thing on the card is the Start button.
+ *
+ * Scoped to `.app.splash`, so the game's own pick cards keep their look. Loads
+ * after 21-splash-fit.css and owns every fighter rule on the splash, at every
+ * window height.
+ */
+
+.app.splash .arena.compact {
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 0;
+}
+
+.app.splash.play .fighter.static {
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  cursor: default;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The pick card's brackets and "Your pick" plaque are not drawn here. */
+.app.splash.play .fighter.static::before,
+.app.splash.play .fighter.static::after {
+  display: none;
+}
+
+.app.splash.play .arena .crest {
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  box-shadow: 0 0 0 2px var(--bg, #10131e), 0 0 0 4px var(--side);
+}
+
+.app.splash.play .fighter.a .crest,
+.app.splash.play .fighter.b .crest {
+  box-shadow: 0 0 0 2px var(--bg, #10131e), 0 0 0 4px var(--side);
+}
+
+.app.splash.play .fighter-name {
+  max-width: 100%;
+  font-size: 14px;
+  line-height: 1.2;
+  text-shadow: none;
+}
+
+/* VS: a quiet label between the two, no medallion. */
+.app.splash.play .arena.compact .vs {
+  position: static;
+  width: auto;
+  height: auto;
+  transform: none;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.app.splash.play .arena.compact .vs::before {
+  display: none;
+}
+
+/* Short post: a smaller crest, the same flat look. */
+@media (max-height: 720px) {
+  .app.splash.play .arena .crest {
+    width: 36px;
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .app.splash.play .fighter.static {
+    gap: 4px;
+  }
+
+  .app.splash.play .fighter-name {
+    font-size: 13px;
+  }
+}
+
+/* --- The hook under the headline: how yesterday's crowd split ---------------- */
+
+.app.splash .tease {
+  margin: 0;
+  color: #cfe3ee;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}

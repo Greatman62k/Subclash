@@ -8,7 +8,7 @@ The fun is in the argument afterwards. Hand-picked battles come with a line of r
 
 ## How to play (about a minute)
 
-1. Open the daily SubClash post and tap **Pick your side**.
+1. Open the daily SubClash post and tap **Start**.
 2. In each of the three battles, tap the community you think wins on the stat shown, then slide to guess the crowd's split.
 3. Lock in all three and watch the reveal: the real numbers, then how the crowd actually voted.
 

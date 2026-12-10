@@ -98,3 +98,15 @@ export const nextClashLine = (msLeft: number): string =>
  */
 export const gameDayFor = (now: Date): number =>
   dayNumberFor(new Date(now.getTime() - POST_HOUR_UTC * 60 * 60 * 1000));
+
+/** The edition that is live at `now`: the latest post that has gone up. */
+export const liveEditionAt = (now: Date): number => editionFor(gameDayFor(now));
+
+/**
+ * Whether a newer edition than this one is already live. An older post is read
+ * relative to its own day ("yesterday", "today", the next clash), so its card
+ * must not talk as if it were today's. Same rule the server uses to decide that
+ * an old post cannot keep a streak alive.
+ */
+export const isSupersededEdition = (edition: number, now: Date): boolean =>
+  edition < liveEditionAt(now);

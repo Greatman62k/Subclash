@@ -63,6 +63,13 @@ type StatDef = {
   unit: string | ((word: string) => string);
   /** `when` is the window phrase, e.g. "the past month". `word` is empty for stats that take none. */
   question: (when: string, direction: Direction, word: string) => string;
+  /**
+   * The same question, short enough for a feed card. `when` is Reddit's own
+   * label for the window ("this week", "today"). It keeps what changes the
+   * answer (the stat, the window, the direction) and drops the fine print the
+   * game shows in full. A stat without one shows its full question.
+   */
+  headline?: (when: string, direction: Direction, word: string) => string;
   /** `word` is only given to a stat with `needsWord`. */
   calc: (input: StatInput, word: string | undefined) => number | null;
 };
@@ -93,6 +100,7 @@ const STATS: Record<StatId, StatDef> = {
     windowed: true,
     unit: 'net post score',
     question: (when, d) => `Whose #1 post of ${when} has the ${higher(d)} Reddit score?`,
+    headline: (when, d) => `Whose #1 post ${when} scores ${higher(d)}?`,
     calc: (i) => highest(scores(i)),
   },
   totalScore: {
@@ -100,6 +108,7 @@ const STATS: Record<StatId, StatDef> = {
     windowed: true,
     unit: 'net score across up to 10 eligible top posts',
     question: (when, d) => `Whose up to 10 eligible top posts of ${when} have the ${higher(d)} combined score?`,
+    headline: (when, d) => `Whose top posts ${when} score ${higher(d)} combined?`,
     calc: (i) => total(scores(i)),
   },
   avgScore: {
@@ -107,6 +116,7 @@ const STATS: Record<StatId, StatDef> = {
     windowed: true,
     unit: 'average net score per eligible top post',
     question: (when, d) => `Whose top posts of ${when} average a ${higher(d)} score?`,
+    headline: (when, d) => `Whose top posts ${when} average a ${higher(d)} score?`,
     calc: (i) => average(scores(i)),
   },
   mostDiscussed: {
@@ -114,6 +124,7 @@ const STATS: Record<StatId, StatDef> = {
     windowed: true,
     unit: 'comments on the most-discussed top post',
     question: (when, d) => `Whose most-discussed top post of ${when} drew ${more(d)} comments?`,
+    headline: (when, d) => `Whose most-discussed post ${when} drew ${more(d)} comments?`,
     calc: (i) => highest(comments(i)),
   },
   totalComments: {
@@ -121,6 +132,7 @@ const STATS: Record<StatId, StatDef> = {
     windowed: true,
     unit: 'comments across up to 10 eligible top posts',
     question: (when, d) => `Whose up to 10 eligible top posts of ${when} drew ${more(d)} comments in total?`,
+    headline: (when, d) => `Whose top posts ${when} drew ${more(d)} comments combined?`,
     calc: (i) => total(comments(i)),
   },
   avgComments: {
@@ -128,6 +140,7 @@ const STATS: Record<StatId, StatDef> = {
     windowed: true,
     unit: 'average comments per eligible top post',
     question: (when, d) => `Whose top posts of ${when} average ${more(d)} comments each?`,
+    headline: (when, d) => `Whose top posts ${when} average ${more(d)} comments?`,
     calc: (i) => average(comments(i)),
   },
   members: {
@@ -135,6 +148,7 @@ const STATS: Record<StatId, StatDef> = {
     windowed: false,
     unit: 'members',
     question: (_when, d) => `Which community has ${more(d)} members?`,
+    headline: (_when, d) => `Which community has ${more(d)} members?`,
     calc: (i) => i.subscribers,
   },
   wordCount: {
@@ -145,6 +159,7 @@ const STATS: Record<StatId, StatDef> = {
     question: (when, d, word) =>
       `Whose up to 10 eligible top posts of ${when} use "${word}" ${d === 'more' ? 'more' : 'less'} often in their titles?`,
     // 0 is a real answer (no title says it); a community with no posts is null.
+    headline: (when, d, word) => `Whose top posts ${when} say "${word}" ${d === 'more' ? 'more' : 'less'} often?`,
     calc: (i, word) => (word ? total(i.posts.map((post) => countWord(post.title, word))) : null),
   },
   newestPost: {
@@ -152,6 +167,7 @@ const STATS: Record<StatId, StatDef> = {
     windowed: true,
     unit: 'days since the newest of up to 10 eligible top posts was posted',
     question: (when, d) => `Whose newest top post of ${when} is ${older(d)}?`,
+    headline: (when, d) => `Whose newest top post ${when} is ${older(d)}?`,
     calc: (i) => {
       const ages = postAges(i);
       return ages ? Math.min(...ages) : null;
@@ -162,6 +178,7 @@ const STATS: Record<StatId, StatDef> = {
     windowed: true,
     unit: 'days since the oldest of up to 10 eligible top posts was posted',
     question: (when, d) => `Whose oldest top post of ${when} is ${older(d)}?`,
+    headline: (when, d) => `Whose oldest top post ${when} is ${older(d)}?`,
     calc: (i) => {
       const ages = postAges(i);
       return ages ? Math.max(...ages) : null;
@@ -172,6 +189,7 @@ const STATS: Record<StatId, StatDef> = {
     windowed: false,
     unit: 'days since the community was created',
     question: (_when, d) => `Which community is ${older(d)}?`,
+    headline: (_when, d) => `Which community is ${older(d)}?`,
     calc: (i) => i.ageDays ?? null,
   },
   activeUsers: {
@@ -195,6 +213,16 @@ const WINDOW_INFO: Record<Window, { label: string; phrase: string }> = {
   month: { label: 'past month', phrase: 'the past month' },
   year: { label: 'past year', phrase: 'the past year' },
   all: { label: 'all time', phrase: 'all time' },
+};
+
+/** Reddit's own labels for a top-posts window: what a player already reads in "Top: This Week". */
+const WINDOW_HEADLINE: Record<Window, string> = {
+  hour: 'this hour',
+  day: 'today',
+  week: 'this week',
+  month: 'this month',
+  year: 'this year',
+  all: 'of all time',
 };
 
 const DIRECTION_LABEL: Record<Direction, string> = { more: 'higher wins', fewer: 'lower wins' };
@@ -431,6 +459,21 @@ type Judged = {
  */
 export const questionOf = (battle: Judged): string =>
   battle.question ?? infoFor(battle.metric)?.question ?? 'Which community comes out ahead?';
+
+/**
+ * The question as a short headline for the feed card, e.g. "Whose #1 post this
+ * week scores higher?". It never drops the stat, the window or the direction
+ * ("fewer" must not read as "more"). An id this version cannot read, or a stat
+ * with no short form, gets the full question.
+ */
+export const headlineOf = (battle: Judged): string => {
+  const judge = parseMetricId(battle.metric);
+  const make = judge ? STATS[judge.stat].headline : undefined;
+  if (!judge || !make) {
+    return questionOf(battle);
+  }
+  return make(WINDOW_HEADLINE[judge.window], judge.direction, judge.word ?? '');
+};
 
 /** What the number counts, with the same fallbacks as questionOf. */
 export const unitOf = (battle: Judged): string =>

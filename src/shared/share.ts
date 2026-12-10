@@ -14,6 +14,16 @@ export const lastFightLine = (last: LastRecap): string => {
     : line;
 };
 
+/**
+ * A feed-card hook from yesterday's closest fight: how the crowd split. Null
+ * while too few people played for a split to mean anything, since a hook built
+ * on one player's pick would mislead.
+ */
+export const crowdTeaseLine = (last: LastRecap): string | null =>
+  isEarlyRead(last.players)
+    ? null
+    : `Yesterday's crowd split ${last.leanA}/${100 - last.leanA} on ${last.a} vs ${last.b}.`;
+
 /** The longest hot take a player can attach to their result. */
 export const TAKE_MAX = 140;
 

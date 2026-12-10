@@ -7,12 +7,14 @@ import type { SplashState } from '../shared/game';
 import {
   BATTLES_PER_DAY,
   CREATOR_USERNAME,
-  questionOf,
   formatEditionDate,
   earlyNote,
-  lastFightLine,
+  crowdTeaseLine,
+  headlineOf,
   hasShowdown,
   dayForEdition,
+  isSupersededEdition,
+  liveEditionAt,
 } from '../shared/game';
 import { fetchSplashState } from './api';
 import { badgeHintLine, errorMessage, pitchLiveLine, rankLine, yesterdayLine } from './format';
@@ -94,7 +96,17 @@ const Splash = () => {
   const ownPitch = state.yourPitch !== null ? state.battles[state.yourPitch] : undefined;
   const pitchedBy = state.battles.find((b) => b.author !== undefined)?.author;
   const rank = rankLine(state.xp, mine);
-  const yesterday = !mine && !state.closed ? yesterdayLine(state.yesterday) : null;
+  // An older post must not talk as if it were today's. Its countdown would match
+  // the one on today's post, "Today:" and "Yesterday" would be relative to its
+  // own day, and the next clash is already up. It says so instead.
+  const now = new Date();
+  const superseded = isSupersededEdition(state.dayNumber, now);
+  const liveEdition = liveEditionAt(now);
+  const yesterday = !mine && !state.closed && !superseded ? yesterdayLine(state.yesterday) : null;
+  // The hook under the headline: how the crowd split yesterday. A returning
+  // player already has their own "Yesterday" line, and two would stack.
+  const tease =
+    !mine && !superseded && !yesterday && state.last ? crowdTeaseLine(state.last) : null;
 
   return (
     <div className="app splash play">
@@ -124,12 +136,15 @@ const Splash = () => {
           <h1 className="matchup">
             {fight
               ? `Closest fight: ${Math.round(fight.crowdA)}/${Math.round(100 - fight.crowdA)}${earlyNote(fight.players)}`
-              : questionOf(shown)}
+              : headlineOf(shown)}
           </h1>
         </>
       ) : null}
+      {tease ? <p className="tease">{tease}</p> : null}
       <p className="sub">
-        {mine
+        {superseded && (mine || state.closed)
+          ? `Clash #${liveEdition} is live now. Find it in the feed.`
+          : mine
           ? <NextClash />
           : state.closed
           ? 'This edition has closed. Check back for the next daily clash.'
@@ -138,7 +153,7 @@ const Splash = () => {
           ? ` ${state.players} ${state.players === 1 ? 'player is' : 'players are'} in.`
           : ''}
       </p>
-      {!mine && !state.closed ? <Chase /> : null}
+      {!mine && !state.closed && !superseded ? <Chase /> : null}
       {!mine && state.streak.atRisk ? (
         <p className="streak-risk">
           <StreakFlame streak={state.streak.count} atRisk />
@@ -154,9 +169,6 @@ const Splash = () => {
           {pitchLiveLine(ownPitch, state.closed)}
         </p>
       ) : null}
-      {state.last && !mine ? (
-        <p className="sub last-line">{lastFightLine(state.last)}</p>
-      ) : null}
       <button
         className="btn"
         disabled={state.closed && !mine}
@@ -164,7 +176,7 @@ const Splash = () => {
       >
         {mine
           ? `${mine.total}/${mine.maxTotal}. See your results`
-          : state.closed ? 'Edition closed' : 'Pick your side'}
+          : state.closed ? 'Edition closed' : 'Start'}
       </button>
       <p className="credit">{creditLine(state, pitchedBy)}</p>
       <PolicyLinks />

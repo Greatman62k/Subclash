@@ -1,0 +1,132 @@
+/*
+ * Splash: fit the card in the post, and never lose the play button.
+ *
+ * The feed post is a fixed window: 512px for a tall post (devvit.json), less in
+ * some mobile views. The splash has no way to scroll in there, so whatever
+ * does not fit is cut off, and the button sits near the bottom. A returning
+ * player with a streak on the line and yesterday's closest fight on the card
+ * needs about 700px, so the button was pushed out of view.
+ *
+ * Two layers:
+ *   1. Short windows get a compact card (below), sized so the worst case fits
+ *      in 512px with the button, the credit and the policy links all in view.
+ *   2. Whatever the height, the button sticks to the bottom of the window as a
+ *      safety net, so a taller state added later cannot hide it again.
+ *
+ * This file loads last (see index.css) so it beats the splash rules in
+ * 08-share-card.css and 11-arena-play.css at equal specificity. The old
+ * `max-height: 380px` block in 08 sits below `.app.splash.play { gap }` in 11,
+ * so its gap and padding never applied; the 440px tier here replaces it.
+ */
+
+/* --- Safety net: the button stays on screen ------------------------------- */
+
+.app.splash.play .btn {
+  position: sticky;
+  bottom: 14px; /* clears the button's gold rim and shadow */
+  z-index: 3;
+}
+
+/* --- Compact card: anything shorter than 720px ---------------------- */
+
+@media (max-height: 720px) {
+  .app.splash.play {
+    gap: 6px;
+    padding: 8px 16px 6px;
+  }
+
+  .app.splash .hero-brand::before {
+    height: 5px;
+    margin-bottom: 0;
+  }
+
+  .app.splash.play .matchup {
+    font-size: clamp(19px, 5.6vw, 22px);
+    line-height: 1.12;
+  }
+
+  .app.splash .sub,
+  .app.splash .tease {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .app.splash .streak-risk {
+    padding: 6px 12px;
+  }
+
+  .app.splash.play .btn:not(.ghost) {
+    min-height: 46px;
+    margin: 3px 0 7px;
+    font-size: 20px;
+  }
+
+  .app.splash .credit {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  /* Still a button with room to tap, just not a 44px strip of its own. */
+  .app.splash .issue-link {
+    min-height: 32px;
+    padding: 2px 10px;
+  }
+}
+
+/* --- Narrow phone in a short post: text wraps more, so shave a little more ----- */
+
+@media (max-height: 720px) and (max-width: 360px) {
+  .app.splash.play {
+    gap: 5px;
+  }
+
+  .app.splash.play .matchup {
+    font-size: 18px;
+  }
+
+  .app.splash .sub,
+  .app.splash .tease {
+    font-size: 12.5px;
+  }
+
+  .app.splash .streak-risk {
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+
+  .app.splash .chase {
+    font-size: 13px;
+  }
+}
+
+/* --- Shorter still (some mobile views): drop the optional lines --------------- */
+
+@media (max-height: 470px) {
+  /* The rank and the goal pill repeat what the rest of the game shows. */
+  .app.splash .splash-rank,
+  .app.splash .chase:not(.pitch-live) {
+    display: none;
+  }
+}
+
+/* --- Very short window (440px and under): the bare essentials ---------------------------------- */
+
+@media (max-height: 440px) {
+  .app.splash.play {
+    gap: 4px;
+    padding: 6px 16px 4px;
+  }
+
+  .app.splash .hero-brand::before {
+    display: none;
+  }
+
+  .app.splash.play .matchup {
+    font-size: 17px;
+  }
+
+  .app.splash .sub,
+  .app.splash .tease {
+    font-size: 12px;
+  }
+}

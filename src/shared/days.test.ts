@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert';
-import { formatCountdownSeconds, msUntilNextClash, nextClashAt, nextClashLine } from './days.js';
+import { formatCountdownSeconds, isSupersededEdition, liveEditionAt, msUntilNextClash, nextClashAt, nextClashLine } from './days.js';
+import { LAUNCH_DATE_UTC, POST_HOUR_UTC } from './constants.js';
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -57,5 +58,37 @@ describe('nextClashLine', () => {
     assert.strictEqual(nextClashLine(target - opened.getTime()), 'Next clash in 2s.');
     assert.strictEqual(nextClashLine(target - atPostHour.getTime()), 'The next clash is live.');
     assert.strictEqual(nextClashLine(msUntilNextClash(atPostHour)), 'Next clash in 24h 0m 0s.', 'the wrap the card avoids');
+  });
+});
+
+describe('liveEditionAt and isSupersededEdition', () => {
+  // Edition #1 goes up on the launch date at POST_HOUR_UTC; each later one a day on.
+  const postAt = (edition: number, plusMs = 0): Date => {
+    const [y, m, d] = LAUNCH_DATE_UTC.split('-').map(Number) as [number, number, number];
+    return new Date(Date.UTC(y, m - 1, d + edition - 1, POST_HOUR_UTC) + plusMs);
+  };
+
+  it('names the edition that went up at the latest post hour', () => {
+    assert.strictEqual(liveEditionAt(postAt(6)), 6);
+    assert.strictEqual(liveEditionAt(postAt(6, 23 * HOUR)), 6);
+    assert.strictEqual(liveEditionAt(postAt(6, -1)), 5, 'one ms before the post, the old one is still live');
+  });
+
+  it('is false for the live edition and any newer or test edition', () => {
+    const now = postAt(6, 4 * HOUR);
+    assert.strictEqual(isSupersededEdition(6, now), false);
+    assert.strictEqual(isSupersededEdition(7, now), false);
+    assert.strictEqual(isSupersededEdition(900, now), false);
+  });
+
+  it('is true once a newer edition is live, so its card stops counting down', () => {
+    const now = postAt(6, 4 * HOUR);
+    assert.strictEqual(isSupersededEdition(5, now), true);
+    assert.strictEqual(isSupersededEdition(1, now), true);
+  });
+
+  it('flips at the post hour: yesterday\'s card is current until the new post goes up', () => {
+    assert.strictEqual(isSupersededEdition(5, postAt(6, -1)), false);
+    assert.strictEqual(isSupersededEdition(5, postAt(6)), true);
   });
 });
